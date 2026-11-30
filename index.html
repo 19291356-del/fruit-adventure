@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FRUIT ADVENTURE — VERSÃO 31 • REALISTIC CHARACTERS & HOMES</title>
+<title>FRUIT ADVENTURE — VERSÃO 32 • FRUIT SHOWCASE & ADMIN KEY</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#183746;color:#fff;font-family:Arial,sans-serif}canvas{display:block}
 #hud,#info,#help{position:absolute;background:rgba(19,48,59,.86);border:1px solid rgba(195,235,225,.58);box-shadow:0 10px 28px #12334455;backdrop-filter:blur(7px)}
@@ -334,7 +334,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <div id="hint"></div>
 <div id="boatDrivingHint">🚤 W: acelerar · S: ré/frear · A/D: virar · Espaço: desembarcar perto de uma ilha</div>
 <div id="smokeOverlay"></div>
-<div id="help">WASD: andar · Mouse: câmera · Clique/F: soco · 1–5: habilidades · Q: habilidade/voo Pássaro · E: interagir · Espaço: pular/desembarcar · Shift: correr</div>
+<div id="help">WASD: andar · Mouse: câmera · Clique/F: soco · 1–5: habilidades · Q: habilidade/voo Pássaro · E: interagir · O: painel ADM · Espaço: pular/desembarcar · Shift: correr</div>
 <div id="inventoryToggle"><button id="inventoryOpenButton">🎒 INVENTÁRIO <small>(I)</small></button></div>
 <section id="inventoryPanel" aria-label="Inventário do jogador">
  <div id="inventoryHeader"><span>🎒 INVENTÁRIO</span><button id="inventoryClose" aria-label="Fechar inventário">×</button></div>
@@ -462,7 +462,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <script>
 if(!window.THREE){document.body.innerHTML='<div style="padding:30px;font:20px Arial">Não foi possível carregar o motor 3D. Confira sua conexão com a internet e abra o arquivo novamente.</div>';throw new Error('Three.js não carregou');}
 
-// VERSÃO 31: personagens anatômicos e casas vazadas, com entrada e vãos de janela visíveis.
+// VERSÃO 32: mostruário de frutas afastado da parede e acesso ADM pela tecla O.
 // CENA E ILUMINAÇÃO: cenário mais claro, colorido e bem definido.
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91cce8);
@@ -1356,9 +1356,22 @@ function makeFruitModel(name){
  if(!['Papel','Candy','Train'].includes(name)){for(let i=0;i<3;i++){const stripe=new THREE.Mesh(new THREE.TorusGeometry(.72,.035,5,22),mat(spec.secondary));stripe.rotation.set(i*.7,(i+1)*.65,.3*i);g.add(stripe);}}
  return g;
 }
+// Mostruário de frutas: afastado da parede lateral da loja e apoiado em pedestais.
+const fruitShowcase=new THREE.Group();fruitShowcase.position.set(4.6,0,-9.25);scene.add(fruitShowcase);
+const fruitStandMat=mat(0x264957,.48,.32),fruitStandTop=mat(0x4f8990,.38,.28),fruitStandGold=mat(0xd8b56b,.32,.55);
 ['Papel','Candy','Train'].forEach((name,i)=>{
- const f=makeFruitModel(name);f.position.set((i-1)*1.35,3.35,-9.25);f.scale.setScalar(.8);scene.add(f);
- const l=makeLabel(name);l.scale.set(4.3,1.1,1);l.position.set((i-1)*1.35,5,-9.25);scene.add(l);
+ const x=(i-1)*1.35;
+ const pedestal=new THREE.Mesh(new THREE.CylinderGeometry(.82,.94,.42,28),fruitStandMat);
+ pedestal.position.set(x,2.26,0);pedestal.castShadow=true;pedestal.receiveShadow=true;fruitShowcase.add(pedestal);
+ const top=new THREE.Mesh(new THREE.CylinderGeometry(.78,.82,.09,28),fruitStandTop);
+ top.position.set(x,2.515,0);top.castShadow=true;fruitShowcase.add(top);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.78,.045,8,32),fruitStandGold);
+ rim.rotation.x=Math.PI/2;rim.position.set(x,2.56,0);fruitShowcase.add(rim);
+ const footRing=new THREE.Mesh(new THREE.TorusGeometry(.88,.035,7,32),fruitStandGold);
+ footRing.rotation.x=Math.PI/2;footRing.position.set(x,2.08,0);fruitShowcase.add(footRing);
+ const fruit=makeFruitModel(name);fruit.position.set(x,3.18,0);fruit.scale.setScalar(.8);fruit.rotation.y=(i-1)*.22;fruitShowcase.add(fruit);
+ const label=makeLabel(name);label.scale.set(4.3,1.1,1);label.position.set(x,5.0,0);fruitShowcase.add(label);
+ addWorldCollider(fruitShowcase.position.x+x,fruitShowcase.position.z,.78,'pedestal de fruta');
 });
 
 // INIMIGOS/NPCS DE COMBATE: corpo completo, barras de vida e poderes de cada ilha.
@@ -1651,7 +1664,7 @@ function toggleAdminFlight(){
   if(flying)finishFlight();
   jumping=false;velocityY=0;player.position.y=Math.max(player.position.y,8);
   adminFlightAura=makeAdminFlightAura();player.add(adminFlightAura);
-  $('help').textContent='VOO ADM: WASD mover · Mouse câmera · ESPAÇO subir · C descer · Clique/F soco · 1–5 poderes';
+  $('help').textContent='VOO ADM: WASD mover · Mouse câmera · O: painel ADM · ESPAÇO subir · C descer · Clique/F soco · 1–5 poderes';
   message('✈️ VOO ADM ATIVADO! Espaço sobe e C desce.');
  }else{
   if(adminFlightAura){player.remove(adminFlightAura);adminFlightAura=null;}
@@ -1659,7 +1672,7 @@ function toggleAdminFlight(){
   const dx=player.position.x-land.x,dz=player.position.z-land.z,d=Math.hypot(dx,dz),limit=land.r-5;
   if(d>limit){player.position.x=land.x+dx/d*limit;player.position.z=land.z+dz/d*limit;}
   player.position.y=PLAYER_Y;
-  $('help').textContent='WASD: andar · Mouse: câmera · Clique/F: soco · 1–5: habilidades · Q: 1ª habilidade · E: interagir · Espaço: pular · Shift: correr';
+  $('help').textContent='WASD: andar · Mouse: câmera · Clique/F: soco · 1–5: habilidades · Q: 1ª habilidade · E: interagir · O: painel ADM · Espaço: pular · Shift: correr';
   message('🛬 Voo ADM desativado.');
  }
  updateAdminButtons();updateHUD();
@@ -2507,6 +2520,7 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyI'&&!modalOpen){toggleInventory();return;}
  if(inventoryOpen){if(e.code==='Escape')closeInventory();return;}
  if(modalOpen){if(e.code==='Escape')closeModals();return;}
+ if(e.code==='KeyO'){openAdminAccess();return;}
  keys[e.code]=true;
  if(travelState){if(e.code==='Space'||e.code==='KeyE')tryDisembarkBoat();return;}
  if(e.code==='KeyE')interact();
@@ -2521,9 +2535,9 @@ addEventListener('keydown',e=>{
  if(e.code==='Escape'&&modalOpen&&!pendingFruit)closeModals();
 });
 addEventListener('keyup',e=>keys[e.code]=false);
-document.addEventListener('contextmenu',e=>{e.preventDefault();openAdminAccess();});
+document.addEventListener('contextmenu',e=>e.preventDefault());
 renderer.domElement.addEventListener('pointerdown',e=>{
- if(e.button===2){e.preventDefault();openAdminAccess();return;}
+ if(e.button===2){e.preventDefault();return;}
  if(e.button!==0||modalOpen||inventoryOpen||travelState)return;
  // O primeiro clique também dá o soco e solicita o bloqueio do mouse.
  if(!locked)renderer.domElement.requestPointerLock();
