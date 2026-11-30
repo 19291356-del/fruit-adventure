@@ -656,7 +656,7 @@ function addHouse(island,angle,houseIndex){
  addBox(g,8,1.55,.22,wall,0,4.78,3.48);
  for(const x of [-3.3,-1.65,-.92,.92,1.65,3.3])addBox(g,.16,1.55,.22,wall,x,3.15,3.48);
  const insideFloor=new THREE.Mesh(new THREE.BoxGeometry(7.5,.12,6.55),mat(pal.trim,.92));
- insideFloor.position.set(0,.57,0);insideFloor.receiveShadow=true;g.add(insideFloor);
+ insideFloor.position.set(0,.30,0);insideFloor.receiveShadow=true;g.add(insideFloor);
  // Molduras estruturais nos cantos dão profundidade à fachada.
  for(const x of [-3.88,3.88]){
   addBox(g,.24,5.05,.24,trim,x,2.98,3.48);
