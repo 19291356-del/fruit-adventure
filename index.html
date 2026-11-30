@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FRUIT ADVENTURE — VERSÃO 37 • EIGHT FIGHTING STYLES</title>
+<title>FRUIT ADVENTURE — VERSÃO 38 • ENEMIES & FIGHTING TECHNIQUES</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#183746;color:#fff;font-family:Arial,sans-serif}canvas{display:block}
 #hud,#info,#help{position:absolute;background:rgba(19,48,59,.86);border:1px solid rgba(195,235,225,.58);box-shadow:0 10px 28px #12334455;backdrop-filter:blur(7px)}
@@ -53,6 +53,7 @@
 .attackStyleCardItem{min-width:0;padding:11px;border:1px solid #718a91;border-radius:13px;background:linear-gradient(145deg,#244454,#182a39);color:#eef8f2}
 .attackStyleCardItem b{display:block;font-size:13px;margin-bottom:4px;color:#ffe5ac}
 .attackStyleCardItem small{display:block;min-height:34px;color:#c8d8d6;font-size:11px;line-height:1.35}
+.attackStyleCardItem .attackStyleMoves{min-height:58px;margin-top:7px;padding-top:6px;border-top:1px solid #ffffff22;color:#e9d7aa;font-size:10px;line-height:1.4}
 .attackStyleCardItem .styleMeta{margin:7px 0;color:#e7d29e;font-size:11px}
 .attackStyleCardItem button{width:100%;padding:8px 6px;margin-top:3px;background:linear-gradient(120deg,#e8ca80,#ac803b);color:#2c2111;font-size:11px}
 .attackStyleCardItem.equipped{border-color:#f4d47b;box-shadow:inset 0 0 0 1px #f4d47b66}
@@ -350,7 +351,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <div id="hint"></div>
 <div id="boatDrivingHint">🚤 W: acelerar · S: ré/frear · A/D: virar · Espaço: desembarcar perto de uma ilha</div>
 <div id="smokeOverlay"></div>
-<div id="help">WASD: andar · Segure o botão direito e arraste: câmera · Clique/F: soco · 1–5: habilidades · Q: habilidade/voo Pássaro · E: interagir · O: painel ADM · Espaço: pular/desembarcar · Shift: correr</div>
+<div id="help">WASD: andar · Segure o botão direito e arraste: câmera · Clique/F: soco · G/H: golpes do estilo · 1–5: habilidades · Q: habilidade/voo Pássaro · E: interagir · O: painel ADM · Espaço: pular/desembarcar · Shift: correr</div>
 <div id="fpsCounter">FPS: --</div>
 <div id="inventoryToggle"><button id="inventoryOpenButton">🎒 INVENTÁRIO <small>(I)</small></button></div>
 <section id="inventoryPanel" aria-label="Inventário do jogador">
@@ -489,7 +490,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <script>
 if(!window.THREE){document.body.innerHTML='<div style="padding:30px;font:20px Arial">Não foi possível carregar o motor 3D. Confira sua conexão com a internet e abra o arquivo novamente.</div>';throw new Error('Three.js não carregou');}
 
-// VERSÃO 37: oito estilos de luta compráveis e equipáveis, com danos e efeitos exclusivos.
+// VERSÃO 38: orientação frontal corrigida, inimigos fortalecidos e remodelados, dois golpes por estilo (G/H).
 // CENA E ILUMINAÇÃO: cenário mais claro, colorido e bem definido.
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91cce8);
@@ -1511,29 +1512,95 @@ function enemyInsideHouse(x,z){
 function createEnemy(x,z,islandIndex,isBoss=false){
  const e=new THREE.Group();
  const palettes=[
-  {shirt:0x8c6748,pants:0x3b4549,skin:0xc89671,detail:0xe0c17c},
-  {shirt:0x47764b,pants:0x354b37,skin:0xb98161,detail:0x9ab66c},
-  {shirt:0xb85f91,pants:0x67445e,skin:0xe0ae91,detail:0xf4d1a6},
-  {shirt:0x9a4936,pants:0x403b39,skin:0xb98265,detail:0xd58b53},
-  {shirt:0x8e9b91,pants:0x4d5655,skin:0xc99b7c,detail:0xdde2d8}
+  {shirt:0x8c6748,pants:0x3b4549,skin:0xc89671,detail:0xe0c17c,accent:0xb58b55,metal:0x4b5052},
+  {shirt:0x47764b,pants:0x354b37,skin:0xb98161,detail:0x9ab66c,accent:0x8db66d,metal:0x425c43},
+  {shirt:0xb85f91,pants:0x67445e,skin:0xe0ae91,detail:0xf4d1a6,accent:0xf1b6d5,metal:0x78506a},
+  {shirt:0x9a4936,pants:0x403b39,skin:0xb98265,detail:0xd58b53,accent:0xf2a052,metal:0x51403b},
+  {shirt:0x8e9b91,pants:0x4d5655,skin:0xc99b7c,detail:0xdde2d8,accent:0xb8d0c6,metal:0x586d69}
  ];
- const pal=palettes[islandIndex];
- addBox(e,.98,1.38,.58,mat(pal.shirt),0,2.28,0);
- const headMesh=new THREE.Mesh(new THREE.SphereGeometry(.4,14,12),mat(pal.skin));headMesh.position.set(0,3.25,0);e.add(headMesh);
- addBox(e,1.08,.16,.78,mat(pal.detail),0,3.55,0);
- // Braços articulados com mãos.
- const armL=new THREE.Group();armL.position.set(-.66,2.78,0);e.add(armL);addBox(armL,.31,1.05,.34,mat(pal.shirt),0,-.46,0);addBox(armL,.27,.25,.29,mat(pal.skin),0,-1.0,0);
- const armR=new THREE.Group();armR.position.set(.66,2.78,0);e.add(armR);addBox(armR,.31,1.05,.34,mat(pal.shirt),0,-.46,0);addBox(armR,.27,.25,.29,mat(pal.skin),0,-1.0,0);
- // Pernas e botas.
- const legL=new THREE.Group();legL.position.set(-.29,1.57,0);e.add(legL);addBox(legL,.36,1.38,.4,mat(pal.pants),0,-.68,0);addBox(legL,.4,.24,.58,mat(0x292d2e),0,-1.4,.08);
- const legR=new THREE.Group();legR.position.set(.29,1.57,0);e.add(legR);addBox(legR,.36,1.38,.4,mat(pal.pants),0,-.68,0);addBox(legR,.4,.24,.58,mat(0x292d2e),0,-1.4,.08);
+ const pal=palettes[islandIndex]||palettes[0];
+ const shirtMat=mat(pal.shirt,.84),pantsMat=mat(pal.pants,.92),skinMat=mat(pal.skin,.9);
+ const detailMat=mat(pal.detail,.62,.08),accentMat=mat(pal.accent,.48,.22),metalMat=mat(pal.metal,.36,.52);
+ const darkMat=mat(0x263139,.72,.18),bootMat=mat(0x252d32,.92);
+ // Tronco mais arredondado com peitoral em camadas.
+ const torso=new THREE.Mesh(new THREE.SphereGeometry(1,22,16),shirtMat);
+ torso.scale.set(.59,.73,.39);torso.position.set(0,2.3,0);torso.castShadow=true;e.add(torso);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.16,.19,.3,14),skinMat);neck.position.y=2.98;neck.castShadow=true;e.add(neck);
+ const chestPlate=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),detailMat);
+ chestPlate.scale.set(.43,.43,.075);chestPlate.position.set(0,2.42,.35);chestPlate.castShadow=true;e.add(chestPlate);
+ const chestMark=new THREE.Mesh(new THREE.OctahedronGeometry(.18,0),accentMat);chestMark.position.set(0,2.44,.44);e.add(chestMark);
+ addBox(e,.91,.14,.09,metalMat,0,1.72,.34);
+ addBox(e,.19,.21,.08,accentMat,0,1.72,.41);
+ const headMesh=new THREE.Mesh(new THREE.SphereGeometry(.4,20,16),skinMat);headMesh.position.set(0,3.25,0);headMesh.castShadow=true;e.add(headMesh);
+ addHumanFace(e,skinMat,darkMat);
+ // Capacete/tiara com identidade visual da ilha.
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.42,18,12,0,Math.PI*2,0,Math.PI*.52),detailMat);
+ helmet.position.set(0,3.43,-.015);helmet.castShadow=true;e.add(helmet);
+ const headBand=new THREE.Mesh(new THREE.TorusGeometry(.405,.055,8,24),accentMat);
+ headBand.rotation.x=Math.PI/2;headBand.position.set(0,3.39,.015);e.add(headBand);
+ for(const side of [-1,1]){
+  const earGuard=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),metalMat);
+  earGuard.scale.set(.8,1.1,.7);earGuard.position.set(side*.38,3.22,.015);e.add(earGuard);
+  const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),detailMat);
+  shoulder.scale.set(1.12,.72,1);shoulder.position.set(side*.55,2.72,.02);shoulder.castShadow=true;e.add(shoulder);
+  const shoulderBadge=new THREE.Mesh(new THREE.OctahedronGeometry(.12,0),accentMat);
+  shoulderBadge.position.set(side*.58,2.76,.27);e.add(shoulderBadge);
+ }
+ // Braços articulados, com antebraços protegidos e luvas.
+ function makeEnemyArm(side){
+  const arm=new THREE.Group();arm.position.set(side*.67,2.72,0);e.add(arm);
+  const upper=new THREE.Mesh(new THREE.CylinderGeometry(.15,.18,.62,14),shirtMat);upper.position.y=-.31;upper.castShadow=true;arm.add(upper);
+  const forearm=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.48,14),skinMat);forearm.position.set(0,-.82,.015);forearm.castShadow=true;arm.add(forearm);
+  const bracer=new THREE.Mesh(new THREE.CylinderGeometry(.17,.18,.24,12),metalMat);bracer.position.set(0,-.78,.02);arm.add(bracer);
+  const glove=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),accentMat);glove.position.set(0,-1.12,.055);arm.add(glove);
+  return arm;
+ }
+ const armL=makeEnemyArm(-1),armR=makeEnemyArm(1);
+ // Pernas com joelheiras e botas arredondadas.
+ function makeEnemyLeg(side){
+  const leg=new THREE.Group();leg.position.set(side*.29,1.62,0);e.add(leg);
+  const thigh=new THREE.Mesh(new THREE.CylinderGeometry(.19,.16,.76,14),pantsMat);thigh.position.y=-.38;thigh.castShadow=true;leg.add(thigh);
+  const knee=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),detailMat);knee.scale.set(1,.8,.5);knee.position.set(0,-.77,.08);leg.add(knee);
+  const shin=new THREE.Mesh(new THREE.CylinderGeometry(.125,.11,.62,12),pantsMat);shin.position.y=-1.13;shin.castShadow=true;leg.add(shin);
+  const boot=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),bootMat);boot.scale.set(.24,.16,.4);boot.position.set(0,-1.49,.13);boot.castShadow=true;leg.add(boot);
+  const toeCap=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),metalMat);toeCap.scale.set(1,.55,.5);toeCap.position.set(0,-1.48,.39);leg.add(toeCap);
+  return leg;
+ }
+ const legL=makeEnemyLeg(-1),legR=makeEnemyLeg(1);
+ // Adornos temáticos por região.
+ if(islandIndex===0){
+  const brim= new THREE.Mesh(new THREE.CylinderGeometry(.47,.47,.075,16),metalMat);brim.position.set(0,3.47,0);e.add(brim);
+  const feather=new THREE.Mesh(new THREE.ConeGeometry(.095,.5,7),accentMat);feather.position.set(.24,3.77,.02);feather.rotation.z=-.45;e.add(feather);
+ }else if(islandIndex===1){
+  for(const side of [-1,1]){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.16,.58,6),accentMat);leaf.position.set(side*.23,3.72,-.02);leaf.rotation.z=side*-.55;e.add(leaf);}
+ }else if(islandIndex===2){
+  for(const side of [-1,1]){const candy=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),accentMat);candy.position.set(side*.3,3.68,.04);e.add(candy);}
+ }else if(islandIndex===3){
+  for(const side of [-1,1]){const horn=new THREE.Mesh(new THREE.ConeGeometry(.15,.62,7),accentMat);horn.position.set(side*.25,3.72,-.04);horn.rotation.z=side*-.35;e.add(horn);}
+ }else{
+  const foldedCrown=new THREE.Mesh(new THREE.ConeGeometry(.34,.55,4),accentMat);foldedCrown.position.set(0,3.72,-.04);foldedCrown.rotation.y=Math.PI/4;e.add(foldedCrown);
+  for(let i=0;i<3;i++){const paperTab=new THREE.Mesh(new THREE.BoxGeometry(.13,.55,.06),detailMat);paperTab.position.set((i-1)*.2,2.25,-.39);paperTab.rotation.z=(i-1)*.25;e.add(paperTab);}
+ }
+ // Chefes recebem capa, coroa e placas maiores.
+ if(isBoss){
+  const cape=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.9,.12),mat(pal.metal,.82));
+  cape.position.set(0,2.16,-.37);cape.rotation.x=-.08;e.add(cape);
+  const bossCrown=new THREE.Mesh(new THREE.TorusGeometry(.48,.085,8,24),accentMat);
+  bossCrown.rotation.x=Math.PI/2;bossCrown.position.set(0,3.72,0);e.add(bossCrown);
+  for(const side of [-1,1]){const bossHorn=new THREE.Mesh(new THREE.ConeGeometry(.18,.8,8),accentMat);bossHorn.position.set(side*.38,3.82,-.02);bossHorn.rotation.z=side*-.42;e.add(bossHorn);}
+  const bossCore=new THREE.Mesh(new THREE.IcosahedronGeometry(.23,1),new THREE.MeshStandardMaterial({color:pal.accent,emissive:pal.accent,emissiveIntensity:.35,metalness:.35,roughness:.2}));
+  bossCore.position.set(0,2.48,.46);e.add(bossCore);
+ }
  e.position.set(x,PLAYER_Y,z);
  const difficulty=[1,1.65,2.35,3.15,4.1][islandIndex]||1;
- const maxHp=Math.round(65*difficulty*(isBoss?12:1));
- e.userData={hp:maxHp,maxHp,alive:true,attack:Math.random(),islandIndex,speed:(1.8+Math.random()*.7)*Math.sqrt(difficulty)*(isBoss?1.12:1),powerCooldown:2+Math.random()*2,walk:Math.random()*6,armL,armR,legL,legR,homeX:x,homeZ:z,powerName:enemyPowers[islandIndex].name,isBoss,difficulty};
- if(isBoss){e.scale.setScalar(1.8);e.userData.speed*=.85;}
- e.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(e);makeEnemyHealthBar(e);enemies.push(e);return e;
- e.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(e);makeEnemyHealthBar(e);enemies.push(e);return e;
+ const maxHp=Math.round(98*difficulty*(isBoss?15:1));
+ e.userData={hp:maxHp,maxHp,alive:true,attack:.25+Math.random()*.6,islandIndex,
+  speed:(2.35+Math.random()*.85)*Math.sqrt(difficulty)*(isBoss?1.15:1),
+  powerCooldown:1.4+Math.random()*1.8,walk:Math.random()*6,armL,armR,legL,legR,
+  homeX:x,homeZ:z,powerName:enemyPowers[islandIndex].name,isBoss,difficulty};
+ if(isBoss){e.scale.setScalar(1.95);e.userData.speed*=.92;}
+ e.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+ scene.add(e);makeEnemyHealthBar(e);enemies.push(e);return e;
 }
 islands.forEach((island,idx)=>{
  const count=idx===0?7:6;
@@ -1553,9 +1620,9 @@ function launchEnemyPower(enemy){
  else if(enemy.userData.islandIndex===4)geometry=new THREE.BoxGeometry(.95,.25,.95);
  else if(enemy.userData.islandIndex===3)geometry=new THREE.IcosahedronGeometry(.6,1);
  else geometry=new THREE.SphereGeometry(.55,12,10);
- const projectile=new THREE.Mesh(geometry,mat(power.color,.72));projectile.position.copy(enemy.position);projectile.position.y+=2.25;projectile.castShadow=true;scene.add(projectile);
+ const projectile=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:power.color,emissive:power.color,emissiveIntensity:.34,roughness:.32,metalness:.12}));projectile.position.copy(enemy.position);projectile.position.y+=2.25;projectile.castShadow=true;scene.add(projectile);
  const dir=new THREE.Vector3(player.position.x-projectile.position.x,0,player.position.z-projectile.position.z).normalize();
- enemyProjectiles.push({obj:projectile,dir,speed:11,life:3,damage:Math.round(power.damage*enemy.userData.difficulty*(enemy.userData.isBoss?1.8:1)),islandIndex:enemy.userData.islandIndex});
+ enemyProjectiles.push({obj:projectile,dir,speed:14,life:3.2,damage:Math.round(power.damage*enemy.userData.difficulty*1.35*(enemy.userData.isBoss?2.15:1)),islandIndex:enemy.userData.islandIndex});
  message('⚠️ O inimigo usou '+power.name+'!');
 }
 function updateEnemyProjectiles(delta){
@@ -1580,14 +1647,38 @@ applyRaceVisuals(player,currentRace);
 let currentFruit=null,money=0,bolt=0,xp=0,level=1,health=100,kills=0;
 const ATTACK_STYLE_PRICE=15000,ATTACK_STYLE_NAME='Punho Celestial';
 const ATTACK_STYLE_CATALOG=[
- {name:'Punho Celestial',icon:'✦',price:15000,damage:29,color:0xffd36b,desc:'Soco sagrado com anéis dourados e faíscas de luz.',kind:'celestial'},
- {name:'Punho Flamejante',icon:'🔥',price:20000,damage:32,color:0xff6a32,desc:'Chamas envolvem os punhos e explodem no impacto.',kind:'flame'},
- {name:'Punho Glacial',icon:'❄️',price:26000,damage:34,color:0x8beaff,desc:'Cristais de gelo e estilhaços congelantes.',kind:'ice'},
- {name:'Estilo Trovão',icon:'⚡',price:32000,damage:36,color:0xffe56a,desc:'Descarga elétrica com raios ramificados.',kind:'thunder'},
- {name:'Dança das Marés',icon:'🌊',price:38000,damage:38,color:0x43c8eb,desc:'Ondas circulares e arcos de água azul.',kind:'tide'},
- {name:'Punho Sombrio',icon:'🌑',price:45000,damage:40,color:0x9c75ed,desc:'Vórtice violeta com energia escura.',kind:'shadow'},
- {name:'Punho Cometa',icon:'☄️',price:55000,damage:43,color:0x9bdfff,desc:'Soco veloz com rastro estelar brilhante.',kind:'comet'},
- {name:'Punho Magnético',icon:'🧲',price:65000,damage:46,color:0x72e0c6,desc:'Fragmentos metálicos orbitam o golpe.',kind:'magnetic'}
+ {name:'Punho Celestial',icon:'✦',price:15000,damage:29,color:0xffd36b,desc:'Soco sagrado com anéis dourados e faíscas de luz.',kind:'celestial',moves:[
+  {name:'Impacto Solar',desc:'Golpe concentrado de energia dourada.',multiplier:1.65,cooldown:5.2,range:13,mode:'strike'},
+  {name:'Chuva de Estrelas',desc:'Explosão circular com fragmentos luminosos.',multiplier:2.15,cooldown:10,range:11,radius:6.2,mode:'burst'}
+ ]},
+ {name:'Punho Flamejante',icon:'🔥',price:20000,damage:32,color:0xff6a32,desc:'Chamas envolvem os punhos e explodem no impacto.',kind:'flame',moves:[
+  {name:'Investida de Brasas',desc:'Avanço com um arco de fogo.',multiplier:1.65,cooldown:5.3,range:13,mode:'strike'},
+  {name:'Explosão Vulcânica',desc:'Anel de chamas explode ao redor do alvo.',multiplier:2.15,cooldown:10.2,range:11,radius:6.4,mode:'burst'}
+ ]},
+ {name:'Punho Glacial',icon:'❄️',price:26000,damage:34,color:0x8beaff,desc:'Cristais de gelo e estilhaços congelantes.',kind:'ice',moves:[
+  {name:'Lança Congelante',desc:'Estocada de cristal de gelo.',multiplier:1.65,cooldown:5.4,range:13,mode:'strike'},
+  {name:'Tempestade de Cristais',desc:'Cristais surgem em círculo e brilham.',multiplier:2.15,cooldown:10.4,range:11,radius:6.5,mode:'burst'}
+ ]},
+ {name:'Estilo Trovão',icon:'⚡',price:32000,damage:36,color:0xffe56a,desc:'Descarga elétrica com raios ramificados.',kind:'thunder',moves:[
+  {name:'Raio Relâmpago',desc:'Descarga veloz em linha reta.',multiplier:1.65,cooldown:5.1,range:14,mode:'strike'},
+  {name:'Campo de Trovões',desc:'Raios saltam em uma área circular.',multiplier:2.15,cooldown:10.1,range:11,radius:6.7,mode:'burst'}
+ ]},
+ {name:'Dança das Marés',icon:'🌊',price:38000,damage:38,color:0x43c8eb,desc:'Ondas circulares e arcos de água azul.',kind:'tide',moves:[
+  {name:'Onda Crescente',desc:'Arco de água avança até o alvo.',multiplier:1.65,cooldown:5.5,range:13,mode:'strike'},
+  {name:'Redemoinho Azul',desc:'Redemoinho de água envolve uma área.',multiplier:2.15,cooldown:10.5,range:11,radius:6.7,mode:'burst'}
+ ]},
+ {name:'Punho Sombrio',icon:'🌑',price:45000,damage:40,color:0x9c75ed,desc:'Vórtice violeta com energia escura.',kind:'shadow',moves:[
+  {name:'Ruptura Sombria',desc:'Arco de energia violeta.',multiplier:1.65,cooldown:5.6,range:13,mode:'strike'},
+  {name:'Vórtice Abissal',desc:'Vórtice escuro se abre sob os alvos.',multiplier:2.15,cooldown:10.7,range:11,radius:6.8,mode:'burst'}
+ ]},
+ {name:'Punho Cometa',icon:'☄️',price:55000,damage:43,color:0x9bdfff,desc:'Soco veloz com rastro estelar brilhante.',kind:'comet',moves:[
+  {name:'Rastro Estelar',desc:'Investida com uma cauda brilhante.',multiplier:1.65,cooldown:5.4,range:14,mode:'strike'},
+  {name:'Chuva de Cometas',desc:'Fragmentos celestes atingem uma área.',multiplier:2.15,cooldown:10.5,range:11,radius:7,mode:'burst'}
+ ]},
+ {name:'Punho Magnético',icon:'🧲',price:65000,damage:46,color:0x72e0c6,desc:'Fragmentos metálicos orbitam o golpe.',kind:'magnetic',moves:[
+  {name:'Pulso Magnético',desc:'Onda magnética em direção ao alvo.',multiplier:1.65,cooldown:5.5,range:13,mode:'strike'},
+  {name:'Órbita de Ferro',desc:'Fragmentos metálicos giram e explodem.',multiplier:2.15,cooldown:10.8,range:11,radius:7,mode:'burst'}
+ ]}
 ];
 let ownedAttackStyles=new Set(),ownsCelestialFist=false,currentAttackStyle='Clássico';
 try{
@@ -1784,7 +1875,7 @@ function toggleAdminFlight(){
   if(flying)finishFlight();
   jumping=false;velocityY=0;player.position.y=Math.max(player.position.y,8);
   adminFlightAura=makeAdminFlightAura();player.add(adminFlightAura);
-  $('help').textContent='VOO ADM: WASD mover · Botão direito + arrastar: câmera · O: painel ADM · ESPAÇO subir · C descer · Clique/F soco · 1–5 poderes';
+  $('help').textContent='VOO ADM: WASD mover · Botão direito + arrastar: câmera · O: painel ADM · ESPAÇO subir · C descer · Clique/F soco · G/H golpes do estilo · 1–5 poderes';
   message('✈️ VOO ADM ATIVADO! Espaço sobe e C desce.');
  }else{
   if(adminFlightAura){player.remove(adminFlightAura);adminFlightAura=null;}
@@ -1941,6 +2032,7 @@ function renderAttackStyleShop(){
   const card=document.createElement('div');card.className='attackStyleCardItem'+(equipped?' equipped':owned?'':' locked');
   const title=document.createElement('b');title.textContent=style.icon+' '+style.name;card.appendChild(title);
   const desc=document.createElement('small');desc.textContent=style.desc;card.appendChild(desc);
+  const moveInfo=document.createElement('small');moveInfo.className='attackStyleMoves';moveInfo.textContent='G • '+style.moves[0].name+' — '+style.moves[0].desc+'  |  H • '+style.moves[1].name+' — '+style.moves[1].desc;card.appendChild(moveInfo);
   const meta=document.createElement('div');meta.className='styleMeta';meta.textContent=(owned?'DESBLOQUEADO':'Preço: '+style.price.toLocaleString('pt-BR')+' moedas')+' • '+style.damage+' de dano';card.appendChild(meta);
   const action=document.createElement('button');action.type='button';action.dataset.attackStyle=style.name;
   action.textContent=equipped?'✓ EQUIPADO':owned?'EQUIPAR':'COMPRAR';action.disabled=equipped;card.appendChild(action);
@@ -2217,6 +2309,76 @@ function spawnPunchSlash(){
  const glint=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95}));glint.position.set(.8,.2,.15);group.add(glint);
  group.position.copy(player.position);group.position.y+=2.05;group.position.addScaledVector(forwardVector(),1.3);group.rotation.y=yaw;
  addVisualEffect(group,.4,(dt,fx)=>{const t=1-fx.life/.4,fade=Math.max(0,fx.life/.4);group.rotation.z+=dt*2.6;group.scale.setScalar(.72+t*.72);group.traverse(o=>{if(o.material&&o.material.transparent)o.material.opacity=fade;});});
+}
+function spawnFightingStyleTechniqueEffect(styleName,moveIndex,center){
+ const style=getAttackStyle(styleName);if(!style)return;
+ spawnFightingStyleEffect(styleName,center);
+ const group=new THREE.Group(),color=style.color;
+ const glow=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending});
+ const white=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending});
+ const rings=[],particles=[];
+ const ring=(radius,tube,material)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,7,36),material);m.rotation.x=Math.PI/2;m.position.y=.18;group.add(m);rings.push(m);return m;};
+ if(moveIndex===0){
+  const slash=new THREE.Mesh(new THREE.TorusGeometry(2.05,.12,9,42,Math.PI*1.25),glow);
+  slash.rotation.y=Math.PI*.5;slash.position.set(0,1.25,.35);group.add(slash);
+  const echo=new THREE.Mesh(new THREE.TorusGeometry(1.55,.055,7,36,Math.PI*1.2),white);
+  echo.rotation.y=-.25;echo.position.set(0,1.25,.4);group.add(echo);
+  rings.push(slash,echo);
+  for(let i=0;i<7;i++){const a=(i/7)*Math.PI*1.2-.6,shard=new THREE.Mesh(new THREE.OctahedronGeometry(.15,0),i%2?white:glow);shard.position.set(Math.sin(a)*1.35,1.1+Math.cos(a)*.55,.5);shard.userData.v=new THREE.Vector3(Math.sin(a)*1.6,.8+Math.random(),Math.cos(a)*1.2);group.add(shard);particles.push(shard);}
+ }else{
+  ring(1.05,.11,glow);ring(1.62,.065,white);ring(2.15,.045,glow);
+  const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.5,1),glow);core.position.y=.75;group.add(core);
+  for(let i=0;i<12;i++){
+   const a=i/12*Math.PI*2;
+   let geometry=new THREE.OctahedronGeometry(.14,0);
+   if(style.kind==='flame')geometry=new THREE.ConeGeometry(.13,.48,6);
+   if(style.kind==='ice')geometry=new THREE.OctahedronGeometry(.23,0);
+   if(style.kind==='thunder')geometry=new THREE.TetrahedronGeometry(.19,0);
+   if(style.kind==='tide')geometry=new THREE.SphereGeometry(.14,8,7);
+   if(style.kind==='shadow')geometry=new THREE.IcosahedronGeometry(.16,0);
+   if(style.kind==='comet')geometry=new THREE.OctahedronGeometry(.18,0);
+   if(style.kind==='magnetic')geometry=new THREE.BoxGeometry(.18,.3,.18);
+   const particle=new THREE.Mesh(geometry,i%2?glow:white);
+   particle.position.set(Math.cos(a)*1.45,.45+(i%3)*.22,Math.sin(a)*1.45);
+   particle.userData.v=new THREE.Vector3(Math.cos(a)*(1.5+Math.random()),1.4+Math.random()*1.2,Math.sin(a)*(1.5+Math.random()));
+   group.add(particle);particles.push(particle);
+  }
+ }
+ group.position.copy(center);group.position.y+=.16;group.rotation.y=yaw+Math.PI;
+ addVisualEffect(group,moveIndex===0?.62:.92,(dt,fx)=>{
+  const t=1-fx.life/(moveIndex===0?.62:.92),fade=Math.max(0,fx.life/(moveIndex===0?.62:.92));
+  if(moveIndex===0){group.scale.setScalar(.75+t*.85);group.rotation.y+=dt*.35;}
+  else{rings.forEach((m,i)=>{m.scale.setScalar(.65+t*(1.5+i*.22));m.rotation.z+=dt*(i%2?2.3:-1.7);});group.rotation.y+=dt*.45;}
+  particles.forEach(p=>{if(p.userData.v)p.position.addScaledVector(p.userData.v,dt);p.rotation.x+=dt*4;p.rotation.y+=dt*5;});
+  group.traverse(o=>{if(o.material&&o.material.transparent)o.material.opacity=fade*.9;});
+ });
+}
+function performAttackStyleMove(moveIndex){
+ if(!onlineActive||modalOpen||inventoryOpen||travelState||(flying&&!adminFlying))return;
+ const style=getAttackStyle(currentAttackStyle);
+ if(!style){message('Compre e equipe um estilo de luta na Ilha de Papel.');return;}
+ const move=style.moves[moveIndex];if(!move)return;
+ const cooldownKey='fight_'+style.name+'_'+moveIndex;
+ if((cooldowns[cooldownKey]||0)>0){message(move.name+' está recarregando.');return;}
+ const target=findTarget(move.range,true);
+ let center;
+ if(move.mode==='burst'){
+  center=target?target.position.clone():player.position.clone().addScaledVector(forwardVector(),move.range*.72);
+ }else center=target?target.position.clone():player.position.clone().addScaledVector(forwardVector(),move.range*.72);
+ cooldowns[cooldownKey]=move.cooldown;
+ sendOnlineAction('styleMove',{attackStyle:style.name,moveIndex,centerX:center.x,centerZ:center.z});
+ spawnFightingStyleTechniqueEffect(style.name,moveIndex,center);
+ const damage=Math.round(style.damage*move.multiplier);
+ if(move.mode==='strike'){
+  if(!target){message('💨 '+move.name+': mire em um inimigo e tente novamente.');return;}
+  const dealt=damageEnemy(target,damage,0,8);
+  message(style.icon+' '+move.name+'! -'+dealt.toLocaleString('pt-BR')+' de vida');
+ }else{
+  const hits=enemies.filter(enemy=>enemy.userData.alive&&enemy.userData.islandIndex===currentIsland&&Math.hypot(enemy.position.x-center.x,enemy.position.z-center.z)<=move.radius);
+  if(!hits.length){message('✨ '+move.name+'! Nenhum inimigo foi atingido.');return;}
+  for(const enemy of hits)damageEnemy(enemy,damage,0,8);
+  message(style.icon+' '+move.name+'! '+hits.length+' inimigo(s) atingido(s).');
+ }
 }
 function spawnFightingStyleEffect(styleName,center){
  const style=getAttackStyle(styleName);if(!style||style.kind==='celestial'){spawnCelestialFistEffect(center);return;}
@@ -2761,7 +2923,7 @@ function updateEnemies(delta){
  if(!onlineActive||inventoryOpen||modalOpen)return;
  for(const e of enemies){if(!e.userData.alive||e.userData.islandIndex!==currentIsland)continue;
   const dx=player.position.x-e.position.x,dz=player.position.z-e.position.z,d=Math.hypot(dx,dz);e.userData.attack-=delta;e.userData.powerCooldown-=delta;e.userData.stunned=Math.max(0,(e.userData.stunned||0)-delta);
-  if(e.userData.stunned<=0&&d>2.3&&d<23){
+  if(e.userData.stunned<=0&&d>2.3&&d<27){
    const stepX=dx/d*e.userData.speed*delta,stepZ=dz/d*e.userData.speed*delta;
    const nextX=e.position.x+stepX,nextZ=e.position.z+stepZ;
    if(e.userData.isBoss||!enemyInsideHouse(nextX,nextZ)){e.position.x=nextX;e.position.z=nextZ;}
@@ -2771,8 +2933,8 @@ function updateEnemies(delta){
    const land=islands[currentIsland],ox=e.position.x-land.x,oz=e.position.z-land.z,rr=Math.hypot(ox,oz),lim=e.userData.isBoss?land.r+42:land.r-5;if(rr>lim){e.position.x=land.x+ox/rr*lim;e.position.z=land.z+oz/rr*lim;}
    e.userData.walk+=delta*8;const swing=Math.sin(e.userData.walk)*.42;e.userData.legL.rotation.x=swing;e.userData.legR.rotation.x=-swing;e.userData.armL.rotation.x=-swing*.75;e.userData.armR.rotation.x=swing*.75;
   }else{e.userData.legL.rotation.x*=.82;e.userData.legR.rotation.x*=.82;e.userData.armL.rotation.x*=.82;e.userData.armR.rotation.x*=.82;}
-  if(e.userData.stunned<=0&&d<2.4&&e.userData.attack<=0){playerTakeDamage(Math.round(7*e.userData.difficulty*(e.userData.isBoss?2:1)));e.userData.attack=e.userData.isBoss?.85:1.15;}
-  else if(e.userData.stunned<=0&&d>=5&&d<15&&e.userData.powerCooldown<=0){launchEnemyPower(e);e.userData.powerCooldown=4.5+Math.random()*1.5;}
+  if(e.userData.stunned<=0&&d<2.7&&e.userData.attack<=0){playerTakeDamage(Math.round(9.5*e.userData.difficulty*(e.userData.isBoss?2.15:1)));e.userData.attack=e.userData.isBoss?.78:1.0;}
+  else if(e.userData.stunned<=0&&d>=5&&d<20&&e.userData.powerCooldown<=0){launchEnemyPower(e);e.userData.powerCooldown=3.7+Math.random()*1.2;}
  }
 }
 function updateCamera(){
@@ -2792,6 +2954,8 @@ addEventListener('keydown',e=>{
  if(travelState){if(e.code==='Space'||e.code==='KeyE')tryDisembarkBoat();return;}
  if(e.code==='KeyE')interact();
  if(e.code==='KeyF')basicAttack();
+ if(e.code==='KeyG')performAttackStyleMove(0);
+ if(e.code==='KeyH')performAttackStyleMove(1);
  if(e.code==='KeyQ')useFirstSkill();
  if(e.code==='Digit1'||e.code==='Numpad1')activateSkill(0);
  if(e.code==='Digit2'||e.code==='Numpad2')activateSkill(1);
@@ -2834,7 +2998,7 @@ function aimPlayerAtPointer(event){
  const dx=attackAimPoint.x-player.position.x,dz=attackAimPoint.z-player.position.z;
  if(Math.hypot(dx,dz)>.01){
   yaw=Math.atan2(-dx,-dz);
-  player.rotation.y=yaw;
+  player.rotation.y=Math.atan2(dx,dz);
  }
 }
 renderer.domElement.addEventListener('pointerdown',e=>{
@@ -3214,6 +3378,12 @@ function onlineApplyPvPDamage(id,action,detail,seq){
  if(numericSeq)onlineLastActionSeq.set(id,numericSeq);
  let damage=0,reach=7.5;
  if(action==='punch'){damage=getAttackStyleDamage(detail.attackStyle||'Clássico');reach=7.6;}
+ else if(action==='styleMove'){
+  const style=getAttackStyle(detail.attackStyle),move=style?.moves?.[Number(detail.moveIndex)];
+  if(!style||!move)return;
+  damage=Math.round(style.damage*move.multiplier);
+  reach=move.mode==='burst'?move.radius+1.6:move.range;
+ }
  else if(action==='skill'){
   const fruit=String(detail.fruit||'');const index=Number(detail.skillIndex);
   if(!fruit||model.target.fruit!==fruit)return;
@@ -3237,8 +3407,10 @@ function onlineApplyPvPDamage(id,action,detail,seq){
   else reach=9;
  }
  if(damage<=0)return;
- const dx=model.group.position.x-player.position.x,dz=model.group.position.z-player.position.z;
- const distance=Math.hypot(dx,dz);
+ let dx=model.group.position.x-player.position.x,dz=model.group.position.z-player.position.z,distance=Math.hypot(dx,dz);
+ if(action==='styleMove'&&Number.isFinite(Number(detail.centerX))&&Number.isFinite(Number(detail.centerZ))&&Number(detail.moveIndex)===1){
+  dx=player.position.x-Number(detail.centerX);dz=player.position.z-Number(detail.centerZ);distance=Math.hypot(dx,dz);
+ }
  if(distance>reach||Math.abs(model.group.position.y-player.position.y)>12)return;
  const impactColor=detail.fruit==='Candy'?0xffa6d1:detail.fruit==='Train'?0xb87843:detail.fruit==='Papel'?0xe5e0d2:0x90d9ee;
  spawnImpactEffect(player.position,impactColor);
@@ -3372,6 +3544,7 @@ function onlineShowRemoteAction(id,action,detail,seq=0){
  onlineApplyPvPDamage(id,action,detail,seq);
  const color=getAttackStyle(detail.attackStyle)?.color||(detail.fruit==='Candy'?0xffa6d1:detail.fruit==='Train'?0xb87843:detail.fruit==='Papel'?0xe5e0d2:(fruitSpecs[detail.fruit]?.secondary||0x8ed8c6));
  if(action==='skill')spawnSkillCastEffect(model.group.position.clone(),color);
+ else if(action==='styleMove')spawnFightingStyleTechniqueEffect(detail.attackStyle,Number(detail.moveIndex)||0,new THREE.Vector3(Number(detail.centerX)||model.group.position.x,model.group.position.y,Number(detail.centerZ)||model.group.position.z));
  else spawnImpactEffect(model.group.position.clone(),color);
  if(action==='punch'&&detail.attackStyle&&detail.attackStyle!=='Clássico')spawnFightingStyleEffect(detail.attackStyle,model.group.position.clone());
  const ring=new THREE.Mesh(new THREE.TorusGeometry(action==='skill'?1.35:0.9,.11,8,24),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9}));
