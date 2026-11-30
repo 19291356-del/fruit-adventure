@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FRUIT ADVENTURE — VERSÃO 35 • CELESTIAL FIST</title>
+<title>FRUIT ADVENTURE — VERSÃO 36 • BIGGER HOMES & CLICK AIM</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#183746;color:#fff;font-family:Arial,sans-serif}canvas{display:block}
 #hud,#info,#help{position:absolute;background:rgba(19,48,59,.86);border:1px solid rgba(195,235,225,.58);box-shadow:0 10px 28px #12334455;backdrop-filter:blur(7px)}
@@ -481,7 +481,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <script>
 if(!window.THREE){document.body.innerHTML='<div style="padding:30px;font:20px Arial">Não foi possível carregar o motor 3D. Confira sua conexão com a internet e abra o arquivo novamente.</div>';throw new Error('Three.js não carregou');}
 
-// VERSÃO 35: vendedor exclusivo do Punho Celestial na Ilha de Papel, com dano e efeitos online.
+// VERSÃO 36: casas 55% maiores e mira do ataque direcionada pelo ponto clicado na tela.
 // CENA E ILUMINAÇÃO: cenário mais claro, colorido e bem definido.
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91cce8);
@@ -763,6 +763,7 @@ function addHouse(island,angle,houseIndex){
  const distance=island.r*(houseIndex===0?.47:.61);
  g.position.set(island.x+Math.cos(angle)*distance,1.72,island.z+Math.sin(angle)*distance);
  g.rotation.y=angle+Math.PI;
+ g.scale.setScalar(1.55); // Casas maiores para combinar melhor com o tamanho do personagem.
  g.userData.enemyCollision={halfWidth:4.75,halfDepth:4.3,doorHalfWidth:1.28,playerDoorHalfWidth:1.42};
  g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
  scene.add(g);enemyHouseColliders.push(g);
@@ -2248,7 +2249,9 @@ function basicAttack(){
  spawnPunchSlash();
  // O soco procura o inimigo mais próximo em volta do jogador. Isso evita
  // que a câmera, o ângulo do personagem ou o primeiro clique impeçam o acerto.
- const target=findTarget(7.2,false);
+ const directTarget=clickedAimEnemy&&clickedAimEnemy.userData.alive&&clickedAimEnemy.userData.islandIndex===currentIsland&&player.position.distanceTo(clickedAimEnemy.position)<=7.2?clickedAimEnemy:null;
+ const target=directTarget||findTarget(7.2,true);
+ clickedAimEnemy=null;
  if(currentAttackStyle===ATTACK_STYLE_NAME)spawnCelestialFistEffect(target?target.position.clone():player.position.clone().addScaledVector(forwardVector(),2));
  if(target){
   const dealt=damageEnemy(target,currentAttackStyle===ATTACK_STYLE_NAME?29:15,0,5);
@@ -2719,6 +2722,40 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>keys[e.code]=false);
 document.addEventListener('contextmenu',e=>e.preventDefault());
+let clickedAimEnemy=null;
+const attackAimRaycaster=new THREE.Raycaster();
+const attackAimNdc=new THREE.Vector2();
+const attackAimPlane=new THREE.Plane(new THREE.Vector3(0,1,0),-PLAYER_Y);
+const attackAimPoint=new THREE.Vector3();
+const attackAimDirection=new THREE.Vector3();
+function aimPlayerAtPointer(event){
+ const rect=renderer.domElement.getBoundingClientRect();
+ if(!rect.width||!rect.height)return;
+ attackAimNdc.set(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
+ attackAimRaycaster.setFromCamera(attackAimNdc,camera);
+ attackAimRaycaster.far=180;
+ clickedAimEnemy=null;
+ const visibleEnemies=enemies.filter(enemy=>enemy.userData.alive&&enemy.userData.islandIndex===currentIsland);
+ const hits=attackAimRaycaster.intersectObjects(visibleEnemies,true);
+ if(hits.length){
+  let node=hits[0].object;
+  while(node&&!visibleEnemies.includes(node))node=node.parent;
+  if(node){clickedAimEnemy=node;attackAimPoint.copy(node.position);}
+ }
+ if(!clickedAimEnemy){
+  const groundHit=attackAimRaycaster.ray.intersectPlane(attackAimPlane,attackAimPoint);
+  if(!groundHit||Math.hypot(attackAimPoint.x-player.position.x,attackAimPoint.z-player.position.z)<1.4){
+   attackAimDirection.set(0,0,0);camera.getWorldDirection(attackAimDirection);attackAimDirection.y=0;
+   if(attackAimDirection.lengthSq()<.001)attackAimDirection.set(-Math.sin(yaw),0,-Math.cos(yaw));
+   attackAimPoint.copy(player.position).addScaledVector(attackAimDirection.normalize(),30);
+  }
+ }
+ const dx=attackAimPoint.x-player.position.x,dz=attackAimPoint.z-player.position.z;
+ if(Math.hypot(dx,dz)>.01){
+  yaw=Math.atan2(-dx,-dz);
+  player.rotation.y=yaw;
+ }
+}
 renderer.domElement.addEventListener('pointerdown',e=>{
  if(e.button===2){
   e.preventDefault();
@@ -2728,6 +2765,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{
   return;
  }
  if(e.button!==0||modalOpen||inventoryOpen||travelState)return;
+ aimPlayerAtPointer(e);
  basicAttack();
 });
 renderer.domElement.addEventListener('pointermove',e=>{
