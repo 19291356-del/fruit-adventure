@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FRUIT ADVENTURE — VERSÃO 28 ONLINE</title>
+<title>FRUIT ADVENTURE — VERSÃO 29 • OCEAN OF LEGENDS</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#183746;color:#fff;font-family:Arial,sans-serif}canvas{display:block}
 #hud,#info,#help{position:absolute;background:rgba(19,48,59,.86);border:1px solid rgba(195,235,225,.58);box-shadow:0 10px 28px #12334455;backdrop-filter:blur(7px)}
@@ -254,6 +254,70 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}button:hover{transform:none}}
 
+
+/* VERSÃO 29 — grande reformulação artística do mundo e da interface */
+html{color-scheme:dark}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#082b46;letter-spacing:.15px}
+canvas{filter:saturate(1.13) contrast(1.035)}
+#hud,#info,#skillsPanel,#missionCompass,#inventoryPanel{background:linear-gradient(150deg,rgba(7,31,53,.91),rgba(7,22,40,.86));border:1px solid rgba(167,231,232,.28);box-shadow:0 18px 48px rgba(0,12,28,.38),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3)}
+#hud{border-radius:19px}
+#hud:before{background:linear-gradient(100deg,#187d91,#245c82 58%,#433d79);letter-spacing:1.7px;text-shadow:0 2px 9px #001a2a}
+#hud .stat{color:#eaf7fc}
+#level{font-size:16px!important;letter-spacing:.3px;text-shadow:0 2px 14px #ffcf7833}
+#raceHud{border-radius:99px;padding:5px 10px;background:linear-gradient(100deg,#124f63aa,#287b77aa);border-color:#81dcca55}
+#hud .bar{height:11px;border:1px solid #ffffff1a;background:#071725;border-radius:99px;box-shadow:inset 0 2px 5px #0009}
+#hp{background:linear-gradient(90deg,#e94f70,#ff8d75 75%,#ffd28b);box-shadow:0 0 15px #ff637755}
+#xp{background:linear-gradient(90deg,#35c7b5,#8ce8a6,#d5ef93);box-shadow:0 0 12px #57e0bc55}
+.currencyStat{border-radius:12px;box-shadow:inset 0 1px 0 #ffffff22,0 7px 18px #0003}
+.moneyStat{background:linear-gradient(135deg,#96702f,#574321)}
+.boltStat{background:linear-gradient(135deg,#267d9e,#244b78)}
+#info{border-radius:19px;min-width:198px}
+#islandName{font-size:13px;letter-spacing:1.4px;color:#ffe2a5;text-shadow:0 0 17px #ffd78b44}
+#missionStatus{border:1px solid #ffda8b30;background:linear-gradient(100deg,#91652a33,#59411f33);border-radius:11px;color:#ffe4b2}
+#onlineStatus{border:1px solid #7ee4c65c;background:linear-gradient(100deg,#145b5966,#1b716666);border-radius:10px}
+#missionCompass{border-radius:17px;background:linear-gradient(110deg,rgba(7,42,63,.94),rgba(17,73,87,.89));border-color:#8be2d755}
+#compassArrow{background:radial-gradient(circle at 35% 25%,#58b7b1,#164967);box-shadow:0 0 18px #61dfce44}
+#compassText b{color:#9af3df}
+#skillsPanel{border-radius:18px}
+#skillsMastery{background:linear-gradient(100deg,#1f6e78,#273e68);border:1px solid #8fe4dc55}
+.skillRow{border-top:1px solid #b8e8f016}
+#help{border-radius:16px;background:linear-gradient(100deg,rgba(5,24,43,.94),rgba(19,65,83,.94),rgba(5,24,43,.94));border-color:#91e4dd42;box-shadow:0 12px 34px #0006;color:#e5f8fc;letter-spacing:.35px}
+#help:before{color:#88f0df;text-shadow:0 0 12px #55ded455}
+#message{border-radius:16px;background:linear-gradient(110deg,rgba(8,47,72,.94),rgba(24,105,104,.91));border:1px solid #a5efe07a;box-shadow:0 12px 36px #0007,0 0 24px #55d8c522;text-shadow:0 2px 9px #001b2b}
+#hint,#boatDrivingHint{border-radius:13px;border:1px solid #8be5da66;background:linear-gradient(110deg,#082c45f5,#12576bf2);box-shadow:0 13px 36px #0007}
+#inventoryToggle button{border-radius:13px;background:linear-gradient(125deg,#238c97,#27527e);border:1px solid #a0f1df88;box-shadow:0 10px 27px #0007;letter-spacing:.7px}
+#inventoryPanel{border-radius:18px}
+#inventoryHeader{background:linear-gradient(110deg,#167588,#244b78);letter-spacing:1px}
+.invTab{border-radius:10px}
+.invTab.active{box-shadow:0 0 16px #82e3cd44}
+.invStat{background:linear-gradient(145deg,#1d4d66aa,#162e4d);border-color:#94cbdd36}
+button{font-family:inherit;border-radius:11px;box-shadow:0 5px 15px #0003;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease,border-color .18s ease}
+button:hover{box-shadow:0 8px 22px #0005,0 0 0 1px #a5f0e544}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #8ff5df;outline-offset:3px}
+#modal,#boatModal,#fruitDecisionModal,#questModal,#shopModal,#raceShopModal,#tradeModal,.adminModal{background:radial-gradient(ellipse at 50% 15%,rgba(31,100,116,.44),rgba(3,13,29,.91) 62%)!important;backdrop-filter:blur(12px) saturate(1.25);-webkit-backdrop-filter:blur(12px) saturate(1.25)}
+#card,#boatCard,#fruitDecisionCard,#questCard,#shopCard,#raceShopCard,#tradeCard,#playerIdentityCard,#characterCard,.adminCard{border:1px solid rgba(145,233,218,.5);border-radius:22px;background:linear-gradient(150deg,#20576a 0%,#143b58 46%,#0b213c 100%);box-shadow:0 26px 90px #000b,inset 0 1px 0 #ffffff20}
+#card h2,#boatCard h2,#fruitDecisionCard h2,#questCard h2,#shopCard h2,#raceShopCard h2,#tradeCard h2,#playerIdentityCard h2,#characterHeader h2,.adminCard h2{color:#c6ffeb;text-shadow:0 2px 22px #61e6ce35;letter-spacing:.35px}
+#card p,#boatCard p,#fruitDecisionCard p,#questCard p,#shopCard p,#raceShopCard p,#tradeCard p,#playerIdentityCard p,.adminCard p{color:#d6eaf3}
+.fruitCard,.shopFruitRow,.raceOption{border:1px solid #9bdbd344;border-radius:14px;background:linear-gradient(145deg,#315e75,#1d3b5c);box-shadow:inset 0 1px 0 #ffffff14,0 6px 16px #0003}
+.fruitCard:hover,.raceOption:hover,.shopFruitRow:hover{border-color:#9af0d9;transform:translateY(-2px);box-shadow:0 10px 22px #0005,0 0 18px #72e1cf20}
+#characterPreview{border-radius:19px;border-color:#8ce4d866;background:radial-gradient(ellipse at 50% 28%,#6dc1b2 0%,#2b7184 34%,#173b5c 72%,#0a203c 100%);box-shadow:inset 0 0 42px #071c39aa,0 10px 30px #0004}
+.appearanceField{border-radius:13px;background:linear-gradient(145deg,#1d4c63,#142f4c);border-color:#9acbdc38}
+#connectingCard{border-radius:18px;background:linear-gradient(135deg,#146a78,#173a62);border-color:#9ff2dd;box-shadow:0 18px 55px #00101c99}
+#inventoryPanel,#shopCard,#card,#characterCard,.adminCard{scrollbar-color:#4c9fa3 #0b243b;scrollbar-width:thin}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#0b243b;border-radius:20px}
+::-webkit-scrollbar-thumb{background:linear-gradient(#398e9a,#3a6089);border:2px solid #0b243b;border-radius:20px}
+@keyframes softGlow{0%,100%{box-shadow:0 0 12px #5adcc622}50%{box-shadow:0 0 22px #5adcc644}}
+#missionCompass{animation:softGlow 5s ease-in-out infinite}
+@media(max-width:700px){
+ #hud,#info{border-radius:14px}
+ #missionCompass{max-width:58vw}
+ #skillsPanel{border-radius:14px}
+ #help{border-radius:12px}
+ #card,#boatCard,#fruitDecisionCard,#questCard,#shopCard,#raceShopCard,#tradeCard,#characterCard,.adminCard{border-radius:17px}
+}
+@media(prefers-reduced-motion:reduce){#missionCompass{animation:none}}
+
 </style>
 </head>
 <body>
@@ -398,7 +462,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <script>
 if(!window.THREE){document.body.innerHTML='<div style="padding:30px;font:20px Arial">Não foi possível carregar o motor 3D. Confira sua conexão com a internet e abra o arquivo novamente.</div>';throw new Error('Three.js não carregou');}
 
-// VERSÃO 28: interface visual renovada, renderização cinematográfica e polimento de HUD.
+// VERSÃO 29: Ocean of Legends — grande renovação visual do mundo e da interface.
 // CENA E ILUMINAÇÃO: cenário mais claro, colorido e bem definido.
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91cce8);
@@ -423,8 +487,47 @@ sun.shadow.camera.left=-300;sun.shadow.camera.right=300;sun.shadow.camera.top=30
 scene.add(sun);
 
 const mat=(color,roughness=.9,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-const ocean=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600,48,48),mat(0x217eaa,.62,.02));
-ocean.rotation.x=-Math.PI/2;ocean.position.y=-.12;scene.add(ocean);
+const oceanGeometry=new THREE.PlaneGeometry(1800,1800,64,64);
+const oceanMaterial=mat(0x1689b3,.28,.18);
+oceanMaterial.emissive=new THREE.Color(0x063246);oceanMaterial.emissiveIntensity=.18;
+const ocean=new THREE.Mesh(oceanGeometry,oceanMaterial);
+ocean.rotation.x=-Math.PI/2;ocean.position.y=-.12;ocean.receiveShadow=true;scene.add(ocean);
+ocean.userData.basePositions=Float32Array.from(ocean.geometry.attributes.position.array);
+
+// Céu com degradê atmosférico, brilho solar e nuvens volumétricas.
+const skyMaterial=new THREE.ShaderMaterial({
+ side:THREE.BackSide,depthWrite:false,
+ vertexShader:`varying vec3 vSkyPosition;void main(){vSkyPosition=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+ fragmentShader:`varying vec3 vSkyPosition;void main(){
+  vec3 dir=normalize(vSkyPosition);
+  float h=clamp(dir.y*.5+.5,0.0,1.0);
+  vec3 horizon=vec3(.92,.83,.68),low=vec3(.36,.69,.78),high=vec3(.075,.24,.43);
+  vec3 sky=mix(horizon,low,smoothstep(.02,.43,h));
+  sky=mix(sky,high,smoothstep(.42,1.0,h));
+  float haze=pow(1.0-abs(dir.y),8.0)*.16;sky+=vec3(.32,.30,.23)*haze;
+  vec3 sunDir=normalize(vec3(-.48,.74,.43));float sunDot=max(dot(dir,sunDir),0.0);
+  sky+=vec3(1.0,.72,.42)*pow(sunDot,22.0)*.42;
+  sky+=vec3(1.0,.91,.72)*pow(sunDot,360.0)*1.7;
+  gl_FragColor=vec4(sky,1.0);
+ }`
+});
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(1200,40,24),skyMaterial);scene.add(skyDome);
+const sunOrb=new THREE.Mesh(new THREE.SphereGeometry(13,24,16),new THREE.MeshBasicMaterial({color:0xffe0a0}));
+sunOrb.position.set(-480,740,430);scene.add(sunOrb);
+const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=256;
+const glowCtx=glowCanvas.getContext('2d'),sunGradient=glowCtx.createRadialGradient(128,128,8,128,128,126);
+sunGradient.addColorStop(0,'rgba(255,239,190,.82)');sunGradient.addColorStop(.18,'rgba(255,220,153,.36)');sunGradient.addColorStop(1,'rgba(255,214,145,0)');
+glowCtx.fillStyle=sunGradient;glowCtx.fillRect(0,0,256,256);
+const sunGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(glowCanvas),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+sunGlow.position.copy(sunOrb.position);sunGlow.scale.set(175,175,1);scene.add(sunGlow);
+const environmentClouds=[];
+function createCloud(x,y,z,scale=1){
+ const cloud=new THREE.Group(),cloudMat=new THREE.MeshLambertMaterial({color:0xf4fbff,transparent:true,opacity:.82,depthWrite:false});
+ const puffs=[[-2.6,0,0,2.2,1.15,1.2],[-1.1,.7,.1,2.5,1.6,1.5],[1.1,.45,0,2.8,1.55,1.7],[3,0,.1,2,1.05,1.25],[0,-.15,.5,3.4,1.05,1.5]];
+ for(const p of puffs){const puff=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),cloudMat);puff.position.set(p[0],p[1],p[2]);puff.scale.set(p[3],p[4],p[5]);cloud.add(puff);}
+ cloud.position.set(x,y,z);cloud.scale.setScalar(scale);cloud.userData.drift=.7+Math.random()*.65;scene.add(cloud);environmentClouds.push(cloud);return cloud;
+}
+[[-390,78,-300,1.2],[-180,96,-390,.85],[120,84,-420,1.25],[390,95,-240,1.0],[430,73,80,.9],[250,105,390,1.1],[-130,90,420,1.15],[-420,82,180,.85],[30,115,170,.72]].forEach(c=>createCloud(...c));
 
 const PLAYER_Y=2.05;
 const islands=[
@@ -508,16 +611,26 @@ function applyRaceVisuals(model,race){
 function addTree(x,z,theme){
  const group=new THREE.Group();
  const trunkMat=mat(theme==='candy'?0x8b6857:0x72523a);
- const leafMat=mat(theme==='floresta'?0x478b50:theme==='candy'?0xb77da0:0x5d9958);
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.55,4.4,8),trunkMat);trunk.position.set(0,4.1,0);trunk.rotation.z=(Math.random()-.5)*.16;trunk.castShadow=true;group.add(trunk);
+ const leafMain=theme==='floresta'?0x478b50:theme==='candy'?0xb77da0:0x5d9958;
+ const leafMats=[mat(leafMain),mat(theme==='floresta'?0x62a866:theme==='candy'?0xd28eae:0x79b566),mat(theme==='floresta'?0x357b49:theme==='candy'?0xa96991:0x4c8f54)];
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.56,4.6,10),trunkMat);trunk.position.set(0,4.15,0);trunk.rotation.z=(Math.random()-.5)*.13;trunk.castShadow=true;group.add(trunk);
  if(theme==='praia'){
-  for(let i=0;i<5;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.55,3.4,5),leafMat);leaf.position.set(Math.cos(i*Math.PI*2/5)*1.35,6.1,Math.sin(i*Math.PI*2/5)*1.35);leaf.rotation.z=Math.cos(i*Math.PI*2/5)*.8;leaf.rotation.x=Math.sin(i*Math.PI*2/5)*.8;group.add(leaf);}
+  for(let i=0;i<7;i++){
+   const a=i*Math.PI*2/7,leaf=new THREE.Mesh(new THREE.ConeGeometry(.48,4.0,7),leafMats[i%3]);
+   leaf.position.set(Math.cos(a)*1.65,6.05,Math.sin(a)*1.65);leaf.rotation.z=Math.cos(a)*.9;leaf.rotation.x=Math.sin(a)*.9;leaf.rotation.y=a;leaf.castShadow=true;group.add(leaf);
+  }
+  const coconuts=new THREE.Mesh(new THREE.SphereGeometry(.52,10,8),mat(0x72502f));coconuts.position.y=5.25;group.add(coconuts);
  }else{
-  const crown=new THREE.Mesh(new THREE.SphereGeometry(theme==='floresta'?2.5:2.1,12,10),leafMat);crown.position.set(0,6.2,0);crown.castShadow=true;group.add(crown);
+  const count=theme==='floresta'?7:5;
+  for(let i=0;i<count;i++){
+   const a=i/count*Math.PI*2,r=i%2?1.42:1.05;
+   const crown=new THREE.Mesh(new THREE.SphereGeometry(theme==='floresta'?1.72:1.55,14,12),leafMats[i%3]);
+   crown.position.set(Math.cos(a)*r,5.9+(i%3)*.55,Math.sin(a)*r);crown.scale.set(1.12,.92,1);crown.castShadow=true;group.add(crown);
+  }
+  const crownTop=new THREE.Mesh(new THREE.SphereGeometry(1.55,14,12),leafMats[1]);crownTop.position.y=7.15;crownTop.castShadow=true;group.add(crownTop);
  }
  group.position.set(x,0,z);scene.add(group);breakables.push(group);group.userData.worldCollider=addWorldCollider(x,z,theme==='praia'?.95:1.8,'árvore');
-}
-function addRock(x,z,size,color=0x777a76){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(size,0),mat(color));r.position.set(x,PLAYER_Y+size*.55,z);r.rotation.set(Math.random(),Math.random(),Math.random());r.castShadow=true;scene.add(r);breakables.push(r);r.userData.worldCollider=addWorldCollider(x,z,Math.max(.7,size*.82),'rocha');}
+}function addRock(x,z,size,color=0x777a76){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(size,0),mat(color));r.position.set(x,PLAYER_Y+size*.55,z);r.rotation.set(Math.random(),Math.random(),Math.random());r.castShadow=true;scene.add(r);breakables.push(r);r.userData.worldCollider=addWorldCollider(x,z,Math.max(.7,size*.82),'rocha');}
 function addHouse(island,angle,houseIndex){
  const palettes={
   praia:{wall:0xe2d1ad,roof:0x9a5941,trim:0x70503a,door:0x70472f,glass:0x8ac4cd},
@@ -540,6 +653,14 @@ function addHouse(island,angle,houseIndex){
  addBox(g,8.3,.22,.22,trim,0,5.02,3.62);
  // Porta, maçaneta e janelas na fachada.
  addBox(g,1.48,2.85,.18,door,0,1.63,3.58);
+ // Varanda, toldo e detalhes de fachada.
+ addBox(g,5.35,.2,1.42,roof,0,4.42,4.05);
+ addBox(g,5.5,.12,.16,trim,0,4.29,4.74);
+ for(const x of [-2.35,2.35])addBox(g,.16,1.55,.16,trim,x,3.55,4.42);
+ const signBoard=addBox(g,2.2,.66,.15,trim,0,5.0,3.78);
+ signBoard.material=mat(pal.roof,.72);
+ const signLight=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),new THREE.MeshBasicMaterial({color:0xffe4a5}));
+ signLight.position.set(0,5.02,3.9);g.add(signLight);
  const knob=new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),mat(0xd8bd70,.45,.25));knob.position.set(.48,1.65,3.72);g.add(knob);
  for(const x of [-2.45,2.45]){
   addBox(g,1.35,1.25,.18,trim,x,3.15,3.59);
@@ -588,9 +709,15 @@ function addTreasureChest(island,islandIndex,chestIndex){
 }
 function makeLabel(text){
  const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');
- ctx.fillStyle='rgba(12,31,39,.78)';ctx.roundRect(8,8,496,112,24);ctx.fill();
- ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#edf4e9';ctx.fillText(text,256,66);
- const tex=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));s.scale.set(13,3.25,1);return s;
+ ctx.clearRect(0,0,c.width,c.height);ctx.shadowColor='rgba(0,0,0,.42)';ctx.shadowBlur=18;
+ const gradient=ctx.createLinearGradient(18,12,494,116);gradient.addColorStop(0,'rgba(8,39,59,.94)');gradient.addColorStop(.55,'rgba(16,76,88,.92)');gradient.addColorStop(1,'rgba(20,43,75,.94)');
+ ctx.fillStyle=gradient;ctx.beginPath();ctx.roundRect(9,9,494,110,28);ctx.fill();
+ ctx.shadowBlur=0;ctx.lineWidth=3;ctx.strokeStyle='rgba(153,236,218,.82)';ctx.beginPath();ctx.roundRect(10,10,492,108,27);ctx.stroke();
+ ctx.fillStyle='#ffd783';ctx.beginPath();ctx.arc(45,64,9,0,Math.PI*2);ctx.fill();
+ ctx.font='bold 37px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f2fff9';ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=5;ctx.fillText(String(text).toUpperCase(),266,65,405);
+ const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+ sprite.scale.set(13,3.25,1);return sprite;
 }
 function addStaticNpcHealthBar(group,y=4.65){
  const c=document.createElement('canvas');c.width=256;c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='rgba(12,20,22,.82)';ctx.beginPath();ctx.roundRect(7,12,242,39,12);ctx.fill();ctx.fillStyle='#315a3c';ctx.beginPath();ctx.roundRect(15,20,226,22,7);ctx.fill();ctx.fillStyle='#62c778';ctx.beginPath();ctx.roundRect(15,20,226,22,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 17px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('100 / 100',128,31);const tex=new THREE.CanvasTexture(c);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sprite.scale.set(3.1,.78,1);sprite.position.y=y;group.add(sprite);return sprite;
@@ -639,8 +766,13 @@ try{const savedOpened=JSON.parse(localStorage.getItem('fruitAdventureOpenedChest
 islands.forEach((island,index)=>{
  const base=new THREE.Mesh(new THREE.CylinderGeometry(island.r*.91,island.r,7,56),mat(island.side));
  base.position.set(island.x,-1.45,island.z);base.castShadow=true;base.receiveShadow=true;scene.add(base);
- const top=new THREE.Mesh(new THREE.CylinderGeometry(island.r*.91,island.r*.93,.65,56),mat(island.top));
+ const top=new THREE.Mesh(new THREE.CylinderGeometry(island.r*.91,island.r*.93,.65,72),mat(island.top));
  top.position.set(island.x,1.72,island.z);top.receiveShadow=true;scene.add(top);
+ const shoreColors={praia:0xf0d69e,floresta:0xb2ce91,candy:0xffd8eb,vulcao:0xb3a092,papel:0xe8eee0};
+ const shoreline=new THREE.Mesh(new THREE.TorusGeometry(island.r*.895,1.15,8,96),mat(shoreColors[island.theme]||0xd8d9c7,.72,.04));
+ shoreline.rotation.x=Math.PI/2;shoreline.position.set(island.x,2.055,island.z);shoreline.receiveShadow=true;scene.add(shoreline);
+ const innerRim=new THREE.Mesh(new THREE.TorusGeometry(island.r*.78,.16,6,96),new THREE.MeshBasicMaterial({color:shoreColors[island.theme]||0xd8d9c7,transparent:true,opacity:.38}));
+ innerRim.rotation.x=Math.PI/2;innerRim.position.set(island.x,2.04,island.z);scene.add(innerRim);
  const label=makeLabel(island.name);label.position.set(island.x,13,island.z);scene.add(label);
  // Decoração distribuída pela ilha, mantendo espaço livre no centro.
  for(let i=0;i<21;i++){
@@ -2891,6 +3023,16 @@ initCloudAccounts().finally(()=>onlineAutoStart());
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const delta=Math.min(clock.getDelta(),.04);
  onlineUpdate(delta);
+ const worldTime=clock.elapsedTime;
+ const waterPositions=ocean.geometry.attributes.position;
+ const waterArray=waterPositions.array,waterBase=ocean.userData.basePositions;
+ for(let i=0;i<waterPositions.count;i++){
+  const j=i*3,wx=waterBase[j],wz=waterBase[j+1];
+  waterArray[j+2]=Math.sin(wx*.018+worldTime*.72)*.24+Math.cos(wz*.021-worldTime*.58)*.18+Math.sin((wx+wz)*.009+worldTime*.42)*.12;
+ }
+ waterPositions.needsUpdate=true;ocean.geometry.computeVertexNormals();
+ for(const cloud of environmentClouds){cloud.position.x+=delta*cloud.userData.drift;if(cloud.position.x>560)cloud.position.x=-560;cloud.rotation.y+=delta*.006;}
+ 
  if(characterPreviewRenderer&&$('characterModal')?.style.display==='flex'&&characterPreviewModel){characterPreviewModel.rotation.y+=delta*.45;characterPreviewRenderer.render(characterPreviewScene,characterPreviewCamera);}
  updateShopRotation();updateBoatTravel(delta);if(adminFlightAura){adminFlightAura.rotation.y+=delta*.9;adminFlightAura.children[0].rotation.z+=delta*1.7;adminFlightAura.children[1].rotation.x+=delta*1.2;}movePlayer(delta);if(punchTimer>0){punchTimer=Math.max(0,punchTimer-delta);const arm=punchSide>0?rightArm:leftArm;const progress=1-punchTimer/.28;arm.rotation.x=-Math.sin(Math.PI*progress)*2.05;}updateEnemies(delta);updateEnemyRespawns();updateEnemyProjectiles(delta);updateProjectiles(delta);updateVisualEffects(delta);updateSugar(delta);updateTransform(delta);updateFruitDropPickup();updateCamera();updateHint();
  fruitNpcLeftArm.rotation.x=Math.sin(performance.now()*.0015)*.08;fruitNpcRightArm.rotation.x=-.18+Math.sin(performance.now()*.0015)*.08;questLeftArm.rotation.x=Math.sin(performance.now()*.0012)*.1;questRightArm.rotation.x=-.22+Math.sin(performance.now()*.0012)*.1;shopArmL.rotation.x=Math.sin(performance.now()*.0014)*.09;shopArmR.rotation.x=-.2+Math.sin(performance.now()*.0014)*.09;
