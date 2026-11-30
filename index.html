@@ -609,28 +609,26 @@ function applyRaceVisuals(model,race){
  model.userData.raceVisual=valid;
 }
 function addTree(x,z,theme){
- const group=new THREE.Group();
- const trunkMat=mat(theme==='candy'?0x8b6857:0x72523a);
- const leafMain=theme==='floresta'?0x478b50:theme==='candy'?0xb77da0:0x5d9958;
- const leafMats=[mat(leafMain),mat(theme==='floresta'?0x62a866:theme==='candy'?0xd28eae:0x79b566),mat(theme==='floresta'?0x357b49:theme==='candy'?0xa96991:0x4c8f54)];
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.56,4.6,10),trunkMat);trunk.position.set(0,4.15,0);trunk.rotation.z=(Math.random()-.5)*.13;trunk.castShadow=true;group.add(trunk);
- if(theme==='praia'){
-  for(let i=0;i<7;i++){
-   const a=i*Math.PI*2/7,leaf=new THREE.Mesh(new THREE.ConeGeometry(.48,4.0,7),leafMats[i%3]);
-   leaf.position.set(Math.cos(a)*1.65,6.05,Math.sin(a)*1.65);leaf.rotation.z=Math.cos(a)*.9;leaf.rotation.x=Math.sin(a)*.9;leaf.rotation.y=a;leaf.castShadow=true;group.add(leaf);
+ const group=new THREE.Group(),beach=theme==='praia',forest=theme==='floresta',candy=theme==='candy';
+ const trunkMat=mat(beach?0x9a6940:candy?0x876052:0x765039,.9);
+ const leafMats=[mat(forest?0x347c45:candy?0xc47da8:0x579b55,.82),mat(forest?0x55a85e:candy?0xe1a0c4:0x7cba63,.78),mat(forest?0x28683b:candy?0xa95f91:0x438747,.86)];
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.24,.58,4.8,14,3),trunkMat);trunk.position.set(0,2.55,0);trunk.rotation.z=.055;trunk.castShadow=true;trunk.receiveShadow=true;group.add(trunk);
+ if(beach){
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),mat(0x79502d));crown.position.y=4.95;group.add(crown);
+  for(let i=0;i<9;i++){const a=i*Math.PI*2/9,d=new THREE.Vector3(Math.cos(a),0,Math.sin(a));const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,5.02,0),new THREE.Vector3(d.x*.95,5.75,d.z*.95),new THREE.Vector3(d.x*2.05,5.32,d.z*2.05),new THREE.Vector3(d.x*2.9,4.72,d.z*2.9)]);const leaf=new THREE.Mesh(new THREE.TubeGeometry(curve,16,.105,7,false),leafMats[i%3]);leaf.castShadow=true;group.add(leaf);
+   for(let j=1;j<=5;j++){const p=curve.getPoint(j/6),side=new THREE.Vector3(-d.z,0,d.x);for(const sign of [-1,1]){const tip=p.clone().addScaledVector(side,sign*(.18+.13*Math.sin(j/6*Math.PI))).add(new THREE.Vector3(0,-.18,0));const blade=new THREE.Mesh(new THREE.ConeGeometry(.105,.62,7),leafMats[(i+j+(sign>0?1:0))%3]);blade.position.copy(p.clone().lerp(tip,.52));blade.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),tip.clone().sub(p).normalize());blade.castShadow=true;group.add(blade);}}
   }
-  const coconuts=new THREE.Mesh(new THREE.SphereGeometry(.52,10,8),mat(0x72502f));coconuts.position.y=5.25;group.add(coconuts);
+  for(let i=0;i<3;i++){const nut=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),mat(0x79502d));nut.position.set(Math.cos(i*2.1)*.27,4.85,Math.sin(i*2.1)*.27);group.add(nut);}
  }else{
-  const count=theme==='floresta'?7:5;
-  for(let i=0;i<count;i++){
-   const a=i/count*Math.PI*2,r=i%2?1.42:1.05;
-   const crown=new THREE.Mesh(new THREE.SphereGeometry(theme==='floresta'?1.72:1.55,14,12),leafMats[i%3]);
-   crown.position.set(Math.cos(a)*r,5.9+(i%3)*.55,Math.sin(a)*r);crown.scale.set(1.12,.92,1);crown.castShadow=true;group.add(crown);
-  }
-  const crownTop=new THREE.Mesh(new THREE.SphereGeometry(1.55,14,12),leafMats[1]);crownTop.position.y=7.15;crownTop.castShadow=true;group.add(crownTop);
+  for(let i=0;i<5;i++){const a=i*Math.PI*2/5,b=new THREE.Mesh(new THREE.CylinderGeometry(.09,.2,1.85,9),trunkMat);b.position.set(Math.cos(a)*.72,4.75,Math.sin(a)*.72);b.rotation.z=Math.cos(a)*.62;b.rotation.x=Math.sin(a)*.62;b.castShadow=true;group.add(b);}
+  const layers=forest?3:2;
+  for(let layer=0;layer<layers;layer++){const count=forest?7:6,baseY=5.25+layer*.9,radius=forest?1.22:1.05;for(let i=0;i<count;i++){const a=i/count*Math.PI*2+(layer%2)*.34,rad=radius*(i%2?1:.78),c=new THREE.Mesh(new THREE.SphereGeometry(forest?1.24:1.18,20,16),leafMats[(i+layer)%3]);c.position.set(Math.cos(a)*rad,baseY+(i%3)*.16,Math.sin(a)*rad);c.scale.set(1.08,.88,1);c.castShadow=true;c.receiveShadow=true;group.add(c);}}
+  const top=new THREE.Mesh(new THREE.SphereGeometry(forest?1.12:1.08,20,16),leafMats[1]);top.position.set(0,7.15,0);top.scale.set(1.05,.9,1);top.castShadow=true;group.add(top);
+  if(candy)for(let i=0;i<5;i++){const sweet=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),mat(i%2?0xffd4e7:0xffe7a1)),a=i*2.4;sweet.position.set(Math.cos(a)*1.55,6.1+(i%2)*.5,Math.sin(a)*1.55);group.add(sweet);}
  }
- group.position.set(x,0,z);scene.add(group);breakables.push(group);group.userData.worldCollider=addWorldCollider(x,z,theme==='praia'?.95:1.8,'árvore');
-}function addRock(x,z,size,color=0x777a76){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(size,0),mat(color));r.position.set(x,PLAYER_Y+size*.55,z);r.rotation.set(Math.random(),Math.random(),Math.random());r.castShadow=true;scene.add(r);breakables.push(r);r.userData.worldCollider=addWorldCollider(x,z,Math.max(.7,size*.82),'rocha');}
+ group.position.set(x,0,z);scene.add(group);breakables.push(group);group.userData.worldCollider=addWorldCollider(x,z,beach?1.05:1.75,'árvore');
+}
+function addRock(x,z,size,color=0x777a76){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(size,0),mat(color));r.position.set(x,PLAYER_Y+size*.55,z);r.rotation.set(Math.random(),Math.random(),Math.random());r.castShadow=true;scene.add(r);breakables.push(r);r.userData.worldCollider=addWorldCollider(x,z,Math.max(.7,size*.82),'rocha');}
 function addHouse(island,angle,houseIndex){
  const palettes={
   praia:{wall:0xe8d9b7,roof:0x9c5941,trim:0x70503a,door:0x70472f,glass:0x8acbd4,accent:0x4d9aa0,metal:0xd9b36d,flower:0xf4a16e},
@@ -988,8 +986,7 @@ addBox(npc,1.15,.18,.8,mat(0x46392e),0,3.68,0);
 const hatTop=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.45,12),mat(0x564735));hatTop.position.set(0,3.94,0);npc.add(hatTop);
 for(const x of [-.15,.15]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.05,8,8),mat(0x202020));eye.position.set(x,3.28,.41);npc.add(eye);}
 const npcLabel=makeLabel('MESTRE DA ROLETA');npcLabel.position.set(-21,6.6,-20);scene.add(npcLabel);addStaticNpcHealthBar(npc,4.55);
-const table=addBox(scene,4.8,.35,2.1,mat(0x75543b),-21,2.55,-15.3);addWorldCollider(-21,-15.3,2.2,'balcão'); // balcão
-for(const x of [-1.8,1.8])for(const z of [-.65,.65])addBox(scene,.22,1.15,.22,mat(0x62462f),-21+x,1.85,-15.3+z);
+// Mesa, pernas e colisão removidas para liberar a área do vendedor de frutas.
 
 // NPC que entrega missões e recompensa o jogador em moedas.
 const questNpc=new THREE.Group();scene.add(questNpc);questNpc.position.set(-14,PLAYER_Y,-5);addWorldCollider(-14,-5,.9,'mestre das missões');
