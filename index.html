@@ -2366,6 +2366,7 @@ function performAttackStyleMove(moveIndex){
   center=target?target.position.clone():player.position.clone().addScaledVector(forwardVector(),move.range*.72);
  }else center=target?target.position.clone():player.position.clone().addScaledVector(forwardVector(),move.range*.72);
  cooldowns[cooldownKey]=move.cooldown;
+ punchSide*=-1;punchTimer=.28;attackCooldown=Math.max(attackCooldown,.24);
  sendOnlineAction('styleMove',{attackStyle:style.name,moveIndex,centerX:center.x,centerZ:center.z});
  spawnFightingStyleTechniqueEffect(style.name,moveIndex,center);
  const damage=Math.round(style.damage*move.multiplier);
