@@ -2105,7 +2105,8 @@ function activateSkill(index){
  if(currentMastery()<skill.need){message('🔒 '+skill.name+' exige '+skill.need+' de maestria.');return;}
  const key=currentFruit+'_'+index;if((cooldowns[key]||0)>0){message('Habilidade recarregando...');return;}
  sendOnlineAction('skill',{fruit:currentFruit,skillIndex:index});
- const target=findTarget(currentFruit==='Papel'&&index===1?19:currentFruit==='Train'&&index>=1?20:12,false);\n const fxSpec=fruitSpecs[currentFruit]||{};const castPoint=target?target.position.clone():player.position.clone().addScaledVector(forwardVector(),5);spawnSkillCastEffect(castPoint,fxSpec.secondary||fxSpec.color||0x9beaff);
+ const target=findTarget(currentFruit==='Papel'&&index===1?19:currentFruit==='Train'&&index>=1?20:12,false);
+ const fxSpec=fruitSpecs[currentFruit]||{};const castPoint=target?target.position.clone():player.position.clone().addScaledVector(forwardVector(),5);spawnSkillCastEffect(castPoint,fxSpec.secondary||fxSpec.color||0x9beaff);
  // PAPEL
  if(currentFruit==='Papel'&&index===0){if(!target){message('Chegue perto de um inimigo para usar Embrulhamento.');return;}cooldowns[key]=3;makeCocoon(target);damageEnemy(target,5,5);message('📄 Embrulhamento! Casulo de papel!');return;}
  if(currentFruit==='Papel'&&index===1){cooldowns[key]=4;const ball=makePaperBall();spawnProjectile(ball,20,31,2.5,5);message('⚽ Gol! A bola de papel foi chutada!');return;}
