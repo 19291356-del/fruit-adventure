@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FRUIT ADVENTURE — VERSÃO 34 • PERFORMANCE, FRUITS & AVATAR</title>
+<title>FRUIT ADVENTURE — VERSÃO 35 • CELESTIAL FIST</title>
 <style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;background:#183746;color:#fff;font-family:Arial,sans-serif}canvas{display:block}
 #hud,#info,#help{position:absolute;background:rgba(19,48,59,.86);border:1px solid rgba(195,235,225,.58);box-shadow:0 10px 28px #12334455;backdrop-filter:blur(7px)}
@@ -46,6 +46,12 @@
 .shopFruitInfo{flex:1;min-width:0;font-size:12px}.shopFruitInfo small{display:block;color:#b9cdb9;margin-top:3px}
 .shopBuy{padding:8px 10px;background:#b8d58b;color:#1d3020;font-size:11px;white-space:nowrap}
 #shopClose{background:#344b54;color:#fff;width:100%;margin-top:7px}
+#attackStyleModal{position:absolute;inset:0;z-index:18;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(5,17,25,.82);backdrop-filter:blur(9px)}
+#attackStyleCard{width:min(470px,95vw);padding:24px;border-radius:20px;text-align:center;background:linear-gradient(145deg,#463f31,#172b3d);border:1px solid #f2cf7c;box-shadow:0 18px 65px #000b}
+#attackStyleCard h2{margin:0 0 10px;color:#ffe3a0}#attackStyleCard p{color:#e3e9e5;line-height:1.5;font-size:13px}
+.attackStylePreview{display:flex;flex-direction:column;gap:7px;padding:18px;margin:14px 0;border:1px solid #cba35e;border-radius:15px;background:radial-gradient(circle at 50% 10%,#806337,#262e35 75%);color:#ffe4a4}
+.attackStylePreview span{font-size:36px;text-shadow:0 0 18px #ffd66c}.attackStylePreview b{letter-spacing:1.8px}.attackStylePreview small{color:#efe2c4}
+#attackStyleBuyButton{width:100%;background:linear-gradient(120deg,#f2cf78,#b8873d);color:#2c2111;margin-top:6px}#attackStyleClose{width:100%;background:#354b61;color:#fff;margin-top:8px}
 #message{position:absolute;top:20%;left:50%;transform:translateX(-50%);font-size:22px;font-weight:bold;text-shadow:0 2px 8px #102b35,0 0 15px #102b3577;text-align:center;pointer-events:none;background:#183d4abb;border:1px solid #c4e7d477;border-radius:12px;padding:9px 15px;max-width:90vw}
 #modal{position:absolute;inset:0;background:#071923bb;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
 #card{width:min(720px,96vw);max-height:90vh;overflow:auto;background:linear-gradient(145deg,#1a3945,#10252f);border:1px solid #8bb8aa;border-radius:18px;padding:23px;box-shadow:0 18px 60px #0009;text-align:center}
@@ -366,6 +372,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <div id="shopModal"><div id="shopCard"><h2>🏪 LOJA DE FRUTAS</h2><p>As frutas aparecem com chances diferentes. O estoque muda automaticamente a cada 5 minutos. Ao comprar, você come a fruta imediatamente.</p><div id="shopRotationTimer">⏱️ Próxima rotação em 05:00</div><p id="shopBalance" style="color:#f0d99b;font-weight:bold">Seu dinheiro: 0 moedas</p><div id="shopFruitList"></div><button id="shopClose">FECHAR LOJA</button></div></div>
 
 <div id="raceShopModal"><div id="raceShopCard"><h2>🧬 VENDEDOR DE RAÇAS</h2><p id="raceShopStatus">Escolha uma raça. Comprar outra raça troca a sua atual.</p><div id="raceOptions"></div><button id="raceShopClose">FECHAR</button></div></div>
+<div id="attackStyleModal" role="dialog" aria-modal="true" aria-labelledby="attackStyleTitle">
+ <div id="attackStyleCard">
+  <h2 id="attackStyleTitle">🥊 MESTRE DOS ESTILOS DE COMBATE</h2>
+  <p>Este mestre só aparece na Ilha de Papel. Aprenda o estilo lendário Punho Celestial e transforme seus socos.</p>
+  <div class="attackStylePreview"><span>✦</span><b>PUNHO CELESTIAL</b><small>Golpes dourados • impacto de energia • 29 de dano base</small></div>
+  <p id="attackStyleStatus">Preço: 15.000 moedas</p>
+  <button id="attackStyleBuyButton">COMPRAR POR 15.000 MOEDAS</button>
+  <button id="attackStyleClose">FECHAR</button>
+ </div>
+</div>
 <div id="tradeModal"><div id="tradeCard"><h2>🤝 TROCA DE FRUTAS</h2><p id="tradeDescription">Escolha uma fruta para oferecer.</p><select id="tradeFruitSelect" aria-label="Fruta para oferecer"></select><div id="tradeStatus"></div><button id="tradeSubmitButton">ENVIAR PEDIDO</button><button id="tradeCloseButton">CANCELAR</button></div></div>
 <div id="adminCodeModal" class="adminModal" role="dialog" aria-modal="true" aria-labelledby="adminCodeTitle">
  <div class="adminCard" style="max-width:420px">
@@ -465,7 +481,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <script>
 if(!window.THREE){document.body.innerHTML='<div style="padding:30px;font:20px Arial">Não foi possível carregar o motor 3D. Confira sua conexão com a internet e abra o arquivo novamente.</div>';throw new Error('Three.js não carregou');}
 
-// VERSÃO 34: otimização de FPS, contador, avatar mais detalhado e cinco frutas novas.
+// VERSÃO 35: vendedor exclusivo do Punho Celestial na Ilha de Papel, com dano e efeitos online.
 // CENA E ILUMINAÇÃO: cenário mais claro, colorido e bem definido.
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91cce8);
@@ -906,6 +922,47 @@ islands.forEach((land,index)=>{
  const label=makeLabel('BARCO');label.scale.set(5,1.3,1);label.position.set(bx,5.7,bz);scene.add(label);
  boatStations.push({boat,position:new THREE.Vector3(bx,.12,bz),angle,index});
 });
+
+// Vendedor exclusivo do estilo de combate: fica apenas na Ilha de Papel.
+const attackStyleVendor=new THREE.Group();
+const styleLand=islands[4];
+function findAttackStyleVendorPosition(){
+ for(const radius of [78,72,66,60,54]){
+  for(let i=0;i<48;i++){
+   const angle=(i/48)*Math.PI*2,x=styleLand.x+Math.cos(angle)*radius,z=styleLand.z+Math.sin(angle)*radius;
+   const blockedByProp=worldColliders.some(o=>Math.hypot(x-o.x,z-o.z)<o.radius+3.2);
+   const blockedByChest=treasureChests.some(c=>Math.hypot(x-c.position.x,z-c.position.z)<6);
+   let blockedByHouse=false;
+   for(const house of enemyHouseColliders){house.updateMatrixWorld(true);const local=house.worldToLocal(new THREE.Vector3(x,PLAYER_Y,z));if(Math.abs(local.x)<7&&Math.abs(local.z)<6){blockedByHouse=true;break;}}
+   if(!blockedByProp&&!blockedByChest&&!blockedByHouse)return {x,z};
+  }
+ }
+ return {x:styleLand.x+70,z:styleLand.z+20};
+}
+const attackStyleVendorPosition=findAttackStyleVendorPosition();
+attackStyleVendor.position.set(attackStyleVendorPosition.x,PLAYER_Y,attackStyleVendorPosition.z);
+const styleVendorCoat=mat(0x263d53,.58,.28),styleVendorTrim=mat(0xd8b363,.35,.58),styleVendorSkin=mat(0xc99a78,.88),styleVendorCloth=mat(0x182b3a,.88);
+addBox(attackStyleVendor,1.08,1.5,.66,styleVendorCoat,0,2.28,0);
+addBox(attackStyleVendor,1.12,.12,.72,styleVendorTrim,0,2.9,0);
+const styleVendorHead=new THREE.Mesh(new THREE.SphereGeometry(.46,20,16),styleVendorSkin);styleVendorHead.position.y=3.28;attackStyleVendor.add(styleVendorHead);addHumanFace(attackStyleVendor,styleVendorSkin,styleVendorCloth);
+const styleVendorHair=new THREE.Mesh(new THREE.SphereGeometry(.47,16,12,0,Math.PI*2,0,Math.PI*.48),styleVendorCloth);styleVendorHair.position.y=3.43;attackStyleVendor.add(styleVendorHair);
+const styleVendorBand=new THREE.Mesh(new THREE.TorusGeometry(.48,.075,8,24),styleVendorTrim);styleVendorBand.position.y=3.34;styleVendorBand.rotation.x=Math.PI/2;attackStyleVendor.add(styleVendorBand);
+for(const side of [-1,1]){
+ const arm=new THREE.Group();arm.position.set(side*.68,2.72,0);attackStyleVendor.add(arm);
+ const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.16,.19,.78,14),styleVendorCoat);sleeve.position.y=-.38;arm.add(sleeve);
+ const glove=new THREE.Mesh(new THREE.SphereGeometry(.17,14,12),styleVendorTrim);glove.position.set(0,-.88,.06);arm.add(glove);
+ const cuff=new THREE.Mesh(new THREE.TorusGeometry(.16,.035,7,16),styleVendorTrim);cuff.rotation.x=Math.PI/2;cuff.position.y=-.79;arm.add(cuff);
+ const leg=new THREE.Group();leg.position.set(side*.3,1.55,0);attackStyleVendor.add(leg);
+ const trouser=new THREE.Mesh(new THREE.CylinderGeometry(.15,.13,1.25,12),styleVendorCloth);trouser.position.y=-.62;leg.add(trouser);
+ const boot=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),styleVendorTrim);boot.scale.set(.22,.13,.34);boot.position.set(0,-1.28,.12);leg.add(boot);
+}
+const styleVendorStaff=new THREE.Group();
+const staffPole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,3.2,10),styleVendorTrim);staffPole.position.y=1.55;styleVendorStaff.add(staffPole);
+const staffOrb=new THREE.Mesh(new THREE.OctahedronGeometry(.42,1),new THREE.MeshStandardMaterial({color:0xffdf8a,emissive:0xb88635,emissiveIntensity:.55,metalness:.35,roughness:.2}));staffOrb.position.y=3.35;styleVendorStaff.add(staffOrb);
+styleVendorStaff.position.set(.95,0,.12);attackStyleVendor.add(styleVendorStaff);
+scene.add(attackStyleVendor);addWorldCollider(attackStyleVendor.position.x,attackStyleVendor.position.z,1.05,'mestre do estilo de combate');
+const attackStyleVendorLabel=makeLabel('MESTRE DO PUNHO CELESTIAL');attackStyleVendorLabel.scale.set(8.5,2,1);attackStyleVendorLabel.position.set(attackStyleVendor.position.x,6.65,attackStyleVendor.position.z);scene.add(attackStyleVendorLabel);
+addStaticNpcHealthBar(attackStyleVendor,4.6);
 
 // PERSONALIZAÇÃO DO AVATAR: cores e estilo são salvos no navegador.
 const PLAYER_APPEARANCE_KEY='fruitAdventureAppearanceV1';
@@ -1512,6 +1569,9 @@ let currentRace='Humano';
 try{const savedRace=localStorage.getItem('fruitAdventureRace');if(['Tubarão','Coelho','Leão','Pássaro'].includes(savedRace))currentRace=savedRace;}catch(e){}
 applyRaceVisuals(player,currentRace);
 let currentFruit=null,money=0,bolt=0,xp=0,level=1,health=100,kills=0;
+const ATTACK_STYLE_PRICE=15000,ATTACK_STYLE_NAME='Punho Celestial';
+let ownsCelestialFist=false,currentAttackStyle='Clássico';
+try{ownsCelestialFist=localStorage.getItem('fruitAdventureOwnsCelestialFist')==='1';if(ownsCelestialFist&&localStorage.getItem('fruitAdventureAttackStyle')===ATTACK_STYLE_NAME)currentAttackStyle=ATTACK_STYLE_NAME;}catch(err){}
 try{level=Math.min(MAX_LEVEL,Math.max(1,Math.floor(Number(localStorage.getItem('fruitAdventureLevel'))||1)));xp=Math.max(0,Math.min(99,Math.floor(Number(localStorage.getItem('fruitAdventureXP'))||0)));}catch(err){}
 function levelMultiplierFor(value=level){const safeLevel=Math.max(1,Math.min(MAX_LEVEL,Math.floor(Number(value)||1)));return 1+(safeLevel-1)*.01;}
 function damageMultiplierFor(value=level,race=currentRace){const safeLevel=Math.max(1,Math.min(MAX_LEVEL,Math.floor(Number(value)||1)));return 1+(safeLevel-1)*(race==='Leão'?.01:.005);}
@@ -1834,6 +1894,36 @@ function openRaceShop(){
  if(document.pointerLockElement)document.exitPointerLock();
 }
 function closeRaceShop(){modalOpen=false;$('raceShopModal').style.display='none';}
+function openAttackStyleShop(){
+ if(currentIsland!==4){message('O mestre do Punho Celestial só aparece na Ilha de Papel.');return;}
+ modalOpen=true;$('attackStyleModal').style.display='flex';
+ const status=$('attackStyleStatus'),button=$('attackStyleBuyButton');
+ if(!ownsCelestialFist){
+  status.textContent='Preço: '+ATTACK_STYLE_PRICE.toLocaleString('pt-BR')+' moedas • Saldo: '+money.toLocaleString('pt-BR');
+  button.textContent='COMPRAR POR '+ATTACK_STYLE_PRICE.toLocaleString('pt-BR')+' MOEDAS';
+ }else{
+  status.textContent='Estilo adquirido! Estado atual: '+currentAttackStyle+'.';
+  button.textContent=currentAttackStyle===ATTACK_STYLE_NAME?'USAR ATAQUE CLÁSSICO':'EQUIPAR PUNHO CELESTIAL';
+ }
+ if(document.pointerLockElement)document.exitPointerLock();
+}
+function closeAttackStyleShop(){if($('attackStyleModal'))$('attackStyleModal').style.display='none';modalOpen=false;}
+function buyOrEquipAttackStyle(){
+ if(!ownsCelestialFist){
+  if(money<ATTACK_STYLE_PRICE){$('attackStyleStatus').textContent='Dinheiro insuficiente. Você precisa de '+ATTACK_STYLE_PRICE.toLocaleString('pt-BR')+' moedas.';return;}
+  money-=ATTACK_STYLE_PRICE;ownsCelestialFist=true;currentAttackStyle=ATTACK_STYLE_NAME;
+  try{localStorage.setItem('fruitAdventureOwnsCelestialFist','1');localStorage.setItem('fruitAdventureAttackStyle',currentAttackStyle);}catch(err){}
+  message('✨ PUNHO CELESTIAL DESBLOQUEADO!');
+ }else{
+  currentAttackStyle=currentAttackStyle===ATTACK_STYLE_NAME?'Clássico':ATTACK_STYLE_NAME;
+  try{localStorage.setItem('fruitAdventureAttackStyle',currentAttackStyle);}catch(err){}
+  message(currentAttackStyle===ATTACK_STYLE_NAME?'🥊 PUNHO CELESTIAL EQUIPADO!':'Ataque clássico equipado.');
+ }
+ openAttackStyleShop();updateHUD();
+}
+$('attackStyleBuyButton').addEventListener('click',buyOrEquipAttackStyle);
+$('attackStyleClose').addEventListener('click',closeAttackStyleShop);
+
 function buyRace(name){
  const race=RACE_CATALOG.find(r=>r.name===name);if(!race)return;
  if(currentRace===name){$('raceShopStatus').textContent='Você já usa a raça '+name+'.';return;}
@@ -1915,7 +2005,7 @@ function refreshFruitSpinPrice(){const cost=fruitSpinCost();const formatted=cost
 function openFruitNPC(){modalOpen=true;$('modal').style.display='flex';refreshFruitSpinPrice();const cost=fruitSpinCost().toLocaleString('pt-BR');$('spinResult').textContent=currentFruit?'Fruta equipada: '+currentFruit+' • Maestria: '+currentMastery()+'. Este giro custa '+cost+' moedas.':'Você ainda não tem fruta. Este giro custa '+cost+' moedas.';if(document.pointerLockElement)document.exitPointerLock();}
 function closeFruitNPC(){modalOpen=false;$('modal').style.display='none';}
 function closeBoatMenu(){modalOpen=false;$('boatModal').style.display='none';}
-function closeModals(){if(pendingFruit)return;if($('accountModal').style.display==='flex'){closeAccountModal();return;}if(adminUIOpen){closeAdminUI();return;}closeRaceShop();closeTradeModal();closeFruitNPC();closeBoatMenu();closeQuestNPC();closeShop();}
+function closeModals(){if(pendingFruit)return;if($('accountModal').style.display==='flex'){closeAccountModal();return;}if(adminUIOpen){closeAdminUI();return;}closeRaceShop();closeAttackStyleShop();closeTradeModal();closeFruitNPC();closeBoatMenu();closeQuestNPC();closeShop();}
 function spinFruit(){
  const cost=fruitSpinCost();
  if(money<cost){$('spinResult').textContent='Você precisa de '+cost.toLocaleString('pt-BR')+' moedas para este giro. Derrote inimigos ou abra baús para ganhar dinheiro.';return;}
@@ -1986,6 +2076,7 @@ function interact(){
  if(currentIsland===0&&player.position.distanceTo(npc.position)<7){openFruitNPC();return;}
  if(currentIsland===0&&player.position.distanceTo(questNpc.position)<6){openQuestNPC();return;}
  if(currentIsland===0&&player.position.distanceTo(raceNpc.position)<7){openRaceShop();return;}
+ if(currentIsland===4&&player.position.distanceTo(attackStyleVendor.position)<7){openAttackStyleShop();return;}
  const otherPlayer=nearestRemotePlayer(9);if(otherPlayer){openTradeWith(otherPlayer.id);return;}
  const boat=nearestBoat();if(boat){startBoatTrip();return;}
  message('Aproxime-se de uma fruta, NPC ou barco e aperte E.');
@@ -2073,12 +2164,21 @@ function spawnImpactEffect(position,color=0xffdf91){
  addVisualEffect(group,.72,(dt,fx)=>{const t=1-fx.life/.72,fade=Math.max(0,fx.life/.72);ring.scale.setScalar(.65+t*2.25);ring2.scale.setScalar(.6+t*1.8);ring.rotation.z+=dt*3.2;ring2.rotation.x+=dt*2.4;core.scale.setScalar(.65+t*1.9);group.children.slice(3).forEach(p=>{if(p.userData.velocity)p.position.addScaledVector(p.userData.velocity,dt);p.rotation.x+=dt*5;p.rotation.y+=dt*4;});group.traverse(o=>{if(o.material&&o.material.transparent)o.material.opacity=fade;});});
 }
 function spawnPunchSlash(){
- const color=currentFruit==='Papel'?0xe5e0d2:currentFruit==='Candy'?0xffa6d1:currentFruit==='Train'?0xf1c37b:(fruitSpecs[currentFruit]?.secondary||0x9be6ff),group=new THREE.Group();
+ const color=currentAttackStyle===ATTACK_STYLE_NAME?0xffd36b:currentFruit==='Papel'?0xe5e0d2:currentFruit==='Candy'?0xffa6d1:currentFruit==='Train'?0xf1c37b:(fruitSpecs[currentFruit]?.secondary||0x9be6ff),group=new THREE.Group();
  const makeArc=(radius,tube,opacity,start)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,10,36,Math.PI*1.18),new THREE.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,blending:THREE.AdditiveBlending}));m.rotation.y=start;m.rotation.z=-.3;group.add(m);return m;};
  makeArc(1.18,.105,.96,-.45);makeArc(.88,.055,.72,.65);makeArc(1.48,.035,.55,1.0);
  const glint=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95}));glint.position.set(.8,.2,.15);group.add(glint);
  group.position.copy(player.position);group.position.y+=2.05;group.position.addScaledVector(forwardVector(),1.3);group.rotation.y=yaw;
  addVisualEffect(group,.4,(dt,fx)=>{const t=1-fx.life/.4,fade=Math.max(0,fx.life/.4);group.rotation.z+=dt*2.6;group.scale.setScalar(.72+t*.72);group.traverse(o=>{if(o.material&&o.material.transparent)o.material.opacity=fade;});});
+}
+function spawnCelestialFistEffect(center){
+ const group=new THREE.Group(),gold=new THREE.MeshBasicMaterial({color:0xffd36b,transparent:true,opacity:.92,depthWrite:false,blending:THREE.AdditiveBlending}),white=new THREE.MeshBasicMaterial({color:0xfff6d2,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending});
+ const shock=new THREE.Mesh(new THREE.TorusGeometry(1.05,.12,10,40),gold);shock.rotation.x=Math.PI/2;shock.position.y=.22;group.add(shock);
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(.72,.06,8,36),white);halo.rotation.set(Math.PI/2,.55,.25);halo.position.y=1;group.add(halo);
+ const cross=new THREE.Mesh(new THREE.TorusGeometry(1.4,.045,8,40),gold);cross.rotation.set(.85,.4,.2);cross.position.y=.9;group.add(cross);
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2,spark=new THREE.Mesh(new THREE.OctahedronGeometry(.105,0),i%2?gold:white);spark.position.set(Math.cos(a)*.8,.6+Math.sin(a*2)*.25,Math.sin(a)*.8);spark.userData.v=new THREE.Vector3(Math.cos(a)*(2.4+Math.random()),1.5+Math.random()*2,Math.sin(a)*(2.4+Math.random()));group.add(spark);}
+ group.position.copy(center);group.position.y+=.15;
+ addVisualEffect(group,.62,(dt,fx)=>{const t=1-fx.life/.62,fade=Math.max(0,fx.life/.62);shock.scale.setScalar(.7+t*2.1);shock.rotation.z+=dt*3.4;halo.rotation.y+=dt*3.5;cross.rotation.z-=dt*2.5;group.children.slice(3).forEach(p=>{p.position.addScaledVector(p.userData.v,dt);p.rotation.x+=dt*5;});group.traverse(o=>{if(o.material&&o.material.transparent)o.material.opacity=fade;});});
 }
 function spawnSkillCastEffect(center,color){
  const group=new THREE.Group(),basic=opacity=>new THREE.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,blending:THREE.AdditiveBlending});
@@ -2141,16 +2241,17 @@ function playerTakeDamage(amount){
 }
 function basicAttack(){
  if(!onlineActive||attackCooldown>0||modalOpen||inventoryOpen||travelState||(flying&&!adminFlying))return;
- attackCooldown=.42;
- sendOnlineAction('punch',{fruit:currentFruit||''});
+ attackCooldown=currentAttackStyle===ATTACK_STYLE_NAME?.56:.42;
+ sendOnlineAction('punch',{fruit:currentFruit||'',attackStyle:currentAttackStyle});
  punchSide*=-1;
  punchTimer=.28;
  spawnPunchSlash();
  // O soco procura o inimigo mais próximo em volta do jogador. Isso evita
  // que a câmera, o ângulo do personagem ou o primeiro clique impeçam o acerto.
  const target=findTarget(7.2,false);
+ if(currentAttackStyle===ATTACK_STYLE_NAME)spawnCelestialFistEffect(target?target.position.clone():player.position.clone().addScaledVector(forwardVector(),2));
  if(target){
-  const dealt=damageEnemy(target,15,0,5);
+  const dealt=damageEnemy(target,currentAttackStyle===ATTACK_STYLE_NAME?29:15,0,5);
   message('👊 SOCÃO! -'+dealt.toLocaleString('pt-BR')+' de vida');
  }else message('👊 Soco! Chegue a até 7 metros de um inimigo.');
 }
@@ -2594,7 +2695,7 @@ function updateCamera(){
  if(travelState&&travelBoat){const h=travelState.heading;camera.position.set(travelBoat.position.x-Math.sin(h)*13+5,travelBoat.position.y+8,travelBoat.position.z-Math.cos(h)*13+5);camera.lookAt(travelBoat.position.x,travelBoat.position.y+1,travelBoat.position.z);return;}
  const dist=(flying||adminFlying)?13:10,h=dist*Math.cos(pitch);camera.position.set(player.position.x+Math.sin(yaw)*h,player.position.y+3.3+Math.sin(pitch)*dist,player.position.z+Math.cos(yaw)*h);camera.lookAt(player.position.x,player.position.y+2.1,player.position.z);
 }
-function updateHint(){let t='';if(inventoryOpen||modalOpen||pendingFruit){$('hint').style.display='none';return;}const drop=nearestFruitDrop(5.2);const chest=nearestTreasureChest(6.2);if(drop)t='Passe por cima para pegar '+drop.userData.fruitName;else if(chest)t='Aperte E para abrir o baú e ganhar '+chest.userData.reward+' moedas';else if(currentIsland===0&&player.position.distanceTo(shopNpc.position)<7)t='Aperte E para comprar frutas na loja';else if(currentIsland===0&&player.position.distanceTo(npc.position)<7)t='Aperte E para girar uma fruta no Mestre da Roleta';else if(currentIsland===0&&player.position.distanceTo(questNpc.position)<6)t='Aperte E para receber missões';else if(currentIsland===0&&player.position.distanceTo(raceNpc.position)<7)t='Aperte E para comprar uma raça';else if(nearestRemotePlayer(9))t='Aperte E para propor uma troca de frutas';else if(nearestBoat())t='Aperte E para entrar no barco e pilotar com WASD';$('hint').textContent=t;$('hint').style.display=t?'block':'none';}
+function updateHint(){let t='';if(inventoryOpen||modalOpen||pendingFruit){$('hint').style.display='none';return;}const drop=nearestFruitDrop(5.2);const chest=nearestTreasureChest(6.2);if(drop)t='Passe por cima para pegar '+drop.userData.fruitName;else if(chest)t='Aperte E para abrir o baú e ganhar '+chest.userData.reward+' moedas';else if(currentIsland===0&&player.position.distanceTo(shopNpc.position)<7)t='Aperte E para comprar frutas na loja';else if(currentIsland===0&&player.position.distanceTo(npc.position)<7)t='Aperte E para girar uma fruta no Mestre da Roleta';else if(currentIsland===0&&player.position.distanceTo(questNpc.position)<6)t='Aperte E para receber missões';else if(currentIsland===0&&player.position.distanceTo(raceNpc.position)<7)t='Aperte E para comprar uma raça';else if(currentIsland===4&&player.position.distanceTo(attackStyleVendor.position)<7)t='Aperte E para comprar o estilo Punho Celestial';else if(nearestRemotePlayer(9))t='Aperte E para propor uma troca de frutas';else if(nearestBoat())t='Aperte E para entrar no barco e pilotar com WASD';$('hint').textContent=t;$('hint').style.display=t?'block':'none';}
 
 addEventListener('keydown',e=>{
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
@@ -2791,7 +2892,7 @@ function onlineSetStatus(messageText){
  if(onlineActive)requirePlayerIdentity();
 }
 function onlineMakeLocalState(){
- return {name:onlinePlayerName,x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y,island:currentIsland,fruit:currentFruit||'',race:currentRace,appearance:playerAppearance,level:Math.min(MAX_LEVEL,Math.max(1,level)),health:health,maxHealth:maxHealthForLevel(),adminFlying:!!adminFlying,flying:!!flying,openedChests:[...openedTreasureChestIds]};
+ return {name:onlinePlayerName,x:player.position.x,y:player.position.y,z:player.position.z,yaw:player.rotation.y,island:currentIsland,fruit:currentFruit||'',race:currentRace,attackStyle:currentAttackStyle,appearance:playerAppearance,level:Math.min(MAX_LEVEL,Math.max(1,level)),health:health,maxHealth:maxHealthForLevel(),adminFlying:!!adminFlying,flying:!!flying,openedChests:[...openedTreasureChestIds]};
 }
 function onlineSendToHost(packet){if(onlineHostConnection&&onlineHostConnection.open){try{onlineHostConnection.send(packet);}catch(err){onlineSetStatus('Falha ao enviar dados. Tente reconectar.');}}}
 function onlineBroadcast(packet,exceptId=null){for(const [id,conn] of onlineConnections){if(id!==exceptId&&conn.open){try{conn.send(packet);}catch(err){}}}}
@@ -2884,7 +2985,7 @@ function onlineApplyRoster(players){
   if(model.appearanceSignature!==appearanceSignature){applyOnlineAvatarAppearance(model.group,incomingAppearance);model.appearanceSignature=appearanceSignature;}
   const incomingRace=['Humano','Tubarão','Coelho','Leão','Pássaro'].includes(st.race)?st.race:'Humano';
   if(model.raceSignature!==incomingRace){applyRaceVisuals(model.group,incomingRace);model.raceSignature=incomingRace;}
-  model.target={x:Number(st.x)||0,y:THREE.MathUtils.clamp(Number.isFinite(Number(st.y))?Number(st.y):PLAYER_Y,-3.6,160),z:Number(st.z)||0,yaw:Number(st.yaw)||0,island:Math.max(0,Math.min(islands.length-1,Number(st.island)||0)),fruit:String(st.fruit||'').slice(0,24),race:['Tubarão','Coelho','Leão','Pássaro'].includes(st.race)?st.race:'Humano',appearance:normalizePlayerAppearance(st.appearance),level:Math.max(1,Math.min(MAX_LEVEL,Math.floor(Number(st.level)||1)))};
+  model.target={x:Number(st.x)||0,y:THREE.MathUtils.clamp(Number.isFinite(Number(st.y))?Number(st.y):PLAYER_Y,-3.6,160),z:Number(st.z)||0,yaw:Number(st.yaw)||0,island:Math.max(0,Math.min(islands.length-1,Number(st.island)||0)),fruit:String(st.fruit||'').slice(0,24),attackStyle:st.attackStyle===ATTACK_STYLE_NAME?ATTACK_STYLE_NAME:'Clássico',race:['Tubarão','Coelho','Leão','Pássaro'].includes(st.race)?st.race:'Humano',appearance:normalizePlayerAppearance(st.appearance),level:Math.max(1,Math.min(MAX_LEVEL,Math.floor(Number(st.level)||1)))};
   model.name=String(st.name||'Aventureiro').slice(0,16);
   model.maxHealth=THREE.MathUtils.clamp(Number(st.maxHealth)||maxHealthForLevel(st.level||1),100,maxHealthForLevel(MAX_LEVEL));model.health=THREE.MathUtils.clamp(Number.isFinite(Number(st.health))?Number(st.health):model.maxHealth,0,model.maxHealth);drawOnlineHealthBar(model.healthBar,model.health,model.maxHealth);
   const label=model.nameLabel;
@@ -2993,7 +3094,7 @@ function onlineApplyPvPDamage(id,action,detail,seq){
  if(numericSeq&&numericSeq<=previous)return;
  if(numericSeq)onlineLastActionSeq.set(id,numericSeq);
  let damage=0,reach=7.5;
- if(action==='punch'){damage=15;reach=7.6;}
+ if(action==='punch'){damage=detail.attackStyle===ATTACK_STYLE_NAME?29:15;reach=7.6;}
  else if(action==='skill'){
   const fruit=String(detail.fruit||'');const index=Number(detail.skillIndex);
   if(!fruit||model.target.fruit!==fruit)return;
@@ -3150,9 +3251,10 @@ function onlineShowRemoteAction(id,action,detail,seq=0){
  if(action==='fruitPickup'){removeFruitDropById(String(detail.dropId||''));return;}
  const model=onlineRemoteModels.get(id);if(!model)return;
  onlineApplyPvPDamage(id,action,detail,seq);
- const color=detail.fruit==='Candy'?0xffa6d1:detail.fruit==='Train'?0xb87843:detail.fruit==='Papel'?0xe5e0d2:(fruitSpecs[detail.fruit]?.secondary||0x8ed8c6);
+ const color=detail.attackStyle===ATTACK_STYLE_NAME?0xffd36b:detail.fruit==='Candy'?0xffa6d1:detail.fruit==='Train'?0xb87843:detail.fruit==='Papel'?0xe5e0d2:(fruitSpecs[detail.fruit]?.secondary||0x8ed8c6);
  if(action==='skill')spawnSkillCastEffect(model.group.position.clone(),color);
  else spawnImpactEffect(model.group.position.clone(),color);
+ if(action==='punch'&&detail.attackStyle===ATTACK_STYLE_NAME)spawnCelestialFistEffect(model.group.position.clone());
  const ring=new THREE.Mesh(new THREE.TorusGeometry(action==='skill'?1.35:0.9,.11,8,24),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9}));
  ring.rotation.x=Math.PI/2;ring.position.copy(model.group.position);ring.position.y+=.25;addVisualEffect(ring,.45,(dt,fx)=>{ring.scale.setScalar(1+(1-fx.life/.45)*1.4);ring.material.opacity=Math.max(0,fx.life/.45);});
  const arm=action==='punch'?model.armR:model.armL;if(arm){arm.rotation.x=-1.5;setTimeout(()=>{if(arm.parent)arm.rotation.x=0;},220);}
